@@ -1,0 +1,12 @@
+name: Bug report
+description: A loader looks wrong, stutters, or throws
+labels: [bug]
+body:
+  - type: input
+    id: loader
+    attributes: { label: Loader id, placeholder: neural-pulse }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What happened?, description: Browser, size/props used, screenshot or recording if possible }
+    validations: { required: true }

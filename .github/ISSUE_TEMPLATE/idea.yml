@@ -1,0 +1,11 @@
+name: Loader idea
+description: Suggest a new loading animation
+labels: [new-loader]
+body:
+  - type: input
+    id: category
+    attributes: { label: Category, placeholder: ai-thinking / pseudo-3d / … }
+  - type: textarea
+    id: idea
+    attributes: { label: Describe the motion, description: References (links, gifs) welcome }
+    validations: { required: true }
