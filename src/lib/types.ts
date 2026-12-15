@@ -17,6 +17,7 @@ export interface LoaderProps {
 }
 
 export type CategoryId =
+  | 'signature'
   | 'ai-thinking'
   | 'orbit-particles'
   | 'waves-voice'

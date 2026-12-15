@@ -1,6 +1,7 @@
 import type { CategoryId } from '../lib';
 
 export const CATEGORIES: { id: CategoryId; name: string; zh: string; blurb: string }[] = [
+  { id: 'signature', name: 'Signature', zh: '招牌精选', blurb: 'Bold, memorable loaders with one striking idea each.' },
   { id: 'ai-thinking', name: 'AI Thinking', zh: 'AI 思考', blurb: 'Neural, token and reasoning metaphors for model inference.' },
   { id: 'orbit-particles', name: 'Orbits & Particles', zh: '轨道粒子', blurb: 'Bodies, swarms and comets in motion.' },
   { id: 'waves-voice', name: 'Waves & Voice', zh: '波形语音', blurb: 'Audio, voice-assistant and signal waveforms.' },

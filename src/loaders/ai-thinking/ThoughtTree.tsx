@@ -1,93 +1,110 @@
-import { SvgLoader, clamp, fract, smoothstep, easeInOutCubic, type LoaderMeta, type LoaderProps } from '../../lib';
-import { qa } from './_utils';
+import { createCanvasLoader, alpha, mix, fract, smoothstep, easeInOutCubic, type LoaderMeta } from '../../lib';
+import { bump, dot, glow } from './_utils';
 
-const LY = [16, 38, 60, 82];
-const LX = [[50], [30, 70], [19, 41, 59, 81], [13, 25, 35, 47, 53, 65, 75, 87]];
-type Node = { l: number; i: number; x: number; y: number };
-const NODES: Node[] = LX.flatMap((xs, l) => xs.map((x, i) => ({ l, i, x, y: LY[l] })));
-const nid = (l: number, i: number) => NODES.findIndex((n) => n.l === l && n.i === i);
-const EDGES = NODES.filter((n) => n.l < 3).flatMap((n) => [0, 1].map((c) => [nid(n.l, n.i), nid(n.l + 1, n.i * 2 + c)] as const));
-const cubic = (a: Node, b: Node, u: number) => {
-  const ym = (a.y + b.y) / 2;
-  const v = 1 - u;
-  return [v * v * v * a.x + 3 * v * v * u * a.x + 3 * v * u * u * b.x + u * u * u * b.x, v * v * v * a.y + 3 * v * v * u * ym + 3 * v * u * u * ym + u * u * u * b.y];
-};
-const edgeD = (a: Node, b: Node) => `M${a.x} ${a.y} C${a.x} ${(a.y + b.y) / 2} ${b.x} ${(a.y + b.y) / 2} ${b.x} ${b.y}`;
-const LEAVES = [5, 2, 6, 1];
-const P = 2.6;
+const N = [
+  [50, 20],
+  [30, 48],
+  [70, 48],
+  [19, 78],
+  [41, 78],
+  [59, 78],
+  [81, 78],
+];
+const EDGES = [
+  [0, 1],
+  [0, 2],
+  [1, 3],
+  [1, 4],
+  [2, 5],
+  [2, 6],
+];
+const LEAVES = [4, 6, 3, 5];
+const P = 1.9;
 
-/** A chain-of-thought dot hops down a branching tree, lighting the path it reasons along. */
-export function ThoughtTree(props: LoaderProps) {
-  return (
-    <SvgLoader
-      {...props}
-      onFrame={(t, _dt, svg) => {
-        const cyc = Math.floor(t / P), p = fract(t / P);
-        const leaf = LEAVES[((cyc % LEAVES.length) + LEAVES.length) % LEAVES.length];
-        const path = [0, 1, 2, 3].map((l) => nid(l, leaf >> (3 - l)));
-        const fade = 1 - smoothstep(0.8, 0.97, p);
-        const hops = [0, 1, 2].map((k) => easeInOutCubic(clamp((p - 0.06 - k * 0.22) / 0.18)));
-        const hl = qa<SVGPathElement>(svg, '[data-hl]');
-        EDGES.forEach(([a, b], k) => {
-          const h = path.indexOf(a);
-          const on = h >= 0 && h < 3 && path[h + 1] === b ? hops[h] : 0;
-          hl[k].setAttribute('stroke-dashoffset', (1 - on).toFixed(3));
-          hl[k].setAttribute('stroke-opacity', (0.9 * fade).toFixed(3));
-        });
-        const nodes = qa<SVGCircleElement>(svg, '[data-n]');
-        NODES.forEach((_, i) => {
-          const h = path.indexOf(i);
-          const lit = h === 0 ? clamp(p / 0.06) : h > 0 ? smoothstep(0.85, 1, hops[h - 1]) : 0;
-          nodes[i].setAttribute('fill-opacity', (0.28 + 0.72 * lit * fade).toFixed(3));
-        });
-        // dot
-        let k = hops.findIndex((v) => v < 1);
-        if (k < 0) k = 2;
-        const [x, y] = cubic(NODES[path[k]], NODES[path[k + 1]], hops[k]);
-        const dot = qa(svg, '[data-dot]');
-        const da = clamp(p / 0.05) * fade;
-        dot.forEach((d) => {
-          d.setAttribute('cx', x.toFixed(2));
-          d.setAttribute('cy', y.toFixed(2));
-        });
-        dot[0].setAttribute('opacity', (da * 0.55).toFixed(3));
-        dot[1].setAttribute('opacity', da.toFixed(3));
-        const ring = qa(svg, '[data-ring]')[0];
-        const rp = clamp((p - 0.72) / 0.25);
-        const ln = NODES[path[3]];
-        ring.setAttribute('cx', `${ln.x}`);
-        ring.setAttribute('cy', `${ln.y}`);
-        ring.setAttribute('r', (3 + rp * 8).toFixed(2));
-        ring.setAttribute('stroke-opacity', (rp > 0 ? (1 - rp) * 0.8 : 0).toFixed(3));
-      }}
-    >
-      {({ color, accent }) => (
-        <>
-          {EDGES.map(([a, b], k) => (
-            <path key={`e${k}`} d={edgeD(NODES[a], NODES[b])} fill="none" stroke={color} strokeOpacity={0.14} strokeWidth={1.2} />
-          ))}
-          {EDGES.map(([a, b], k) => (
-            <path key={`h${k}`} data-hl="" d={edgeD(NODES[a], NODES[b])} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1} fill="none" stroke={accent} strokeWidth={1.8} strokeLinecap="round" />
-          ))}
-          {NODES.map((n, i) => (
-            <circle key={i} data-n="" cx={n.x} cy={n.y} r={n.l === 0 ? 3 : 2.4} fill={color} fillOpacity={0.28} />
-          ))}
-          <circle data-ring="" r={3} fill="none" stroke={accent} strokeWidth={1.2} strokeOpacity={0} />
-          <circle data-dot="" r={6.5} fill={accent} fillOpacity={0.3} opacity={0} />
-          <circle data-dot="" r={3.2} fill={accent} opacity={0} />
-        </>
-      )}
-    </SvgLoader>
-  );
-}
+/** A reasoning bead picks a route down a small decision tree, lighting its path and landing with a ripple. */
+export const ThoughtTree = createCanvasLoader(
+  {
+    draw: ({ ctx, t, w, color, accent }) => {
+      const k = w / 100;
+      const cyc = Math.floor(t / P), p = fract(t / P);
+      const leaf = LEAVES[((cyc % 4) + 4) % 4];
+      const path = [0, leaf <= 4 ? 1 : 2, leaf];
+      const d = 2 * easeInOutCubic(smoothstep(0.02, 0.58, p));
+      const fade = 1 - smoothstep(0.72, 1, p);
+      const at = (s: number) => {
+        const i = Math.min(1, Math.floor(s));
+        const u = s - i;
+        const a = N[path[i]], b = N[path[i + 1]];
+        return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+      };
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      // base edges
+      ctx.lineWidth = w * 0.022;
+      ctx.strokeStyle = alpha(color, 0.18);
+      ctx.beginPath();
+      for (const [a, b] of EDGES) {
+        ctx.moveTo(N[a][0] * k, N[a][1] * k);
+        ctx.lineTo(N[b][0] * k, N[b][1] * k);
+      }
+      ctx.stroke();
+      // lit path (glow + crisp)
+      const litPath = () => {
+        ctx.beginPath();
+        ctx.moveTo(N[0][0] * k, N[0][1] * k);
+        const steps = 12;
+        for (let i = 1; i <= steps; i++) {
+          const [x, y] = at((d * i) / steps);
+          ctx.lineTo(x * k, y * k);
+        }
+      };
+      if (d > 0.001) {
+        ctx.strokeStyle = alpha(accent, 0.3 * fade);
+        ctx.lineWidth = w * 0.07;
+        litPath();
+        ctx.stroke();
+        ctx.strokeStyle = alpha(mix(accent, color, 0.25), 0.95 * fade);
+        ctx.lineWidth = w * 0.028;
+        litPath();
+        ctx.stroke();
+      }
+      // landing ripple
+      const lp = smoothstep(0.58, 0.95, p);
+      if (lp > 0 && lp < 1) {
+        const [lx, ly] = N[leaf];
+        ctx.strokeStyle = alpha(accent, 0.7 * (1 - lp));
+        ctx.lineWidth = w * 0.018;
+        ctx.beginPath();
+        ctx.arc(lx * k, ly * k, w * (0.05 + 0.1 * lp), 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      // nodes
+      N.forEach(([x, y], i) => {
+        const j = path.indexOf(i);
+        const lit = j < 0 ? 0 : smoothstep(j - 0.2, j, d) * fade;
+        const pop = i === leaf ? bump(p - 0.66, 0.16) : 0;
+        const r = w * ((i === 0 ? 0.055 : 0.045) + 0.022 * pop);
+        glow(ctx, x * k, y * k, r * 2.6, accent, 0.55 * lit);
+        dot(ctx, x * k, y * k, r, mix(color, accent, lit, 0.45 + 0.55 * Math.max(lit, i === 0 ? 0.6 : 0)));
+      });
+      // travelling bead
+      if (p < 0.62) {
+        const [bx, by] = at(d);
+        glow(ctx, bx * k, by * k, w * 0.1, accent, 0.6);
+        dot(ctx, bx * k, by * k, w * 0.03, mix(accent, '#ffffff', 0.55));
+      }
+    },
+  },
+  'ThoughtTree',
+);
 
 export const thoughtTreeMeta: LoaderMeta = {
   id: 'thought-tree',
   name: 'Thought Tree',
   category: 'ai-thinking',
-  renderer: 'svg',
+  renderer: 'canvas',
   dimension: '2d',
-  description: 'A chain-of-thought dot hops down a branching tree, lighting a new path each pass.',
-  tags: ['tree', 'reasoning', 'branching', 'chain-of-thought'],
+  description: 'A reasoning bead picks a route down a small decision tree and lands with a ripple.',
+  tags: ['reasoning', 'tree', 'chain-of-thought', 'path'],
   component: ThoughtTree,
 };

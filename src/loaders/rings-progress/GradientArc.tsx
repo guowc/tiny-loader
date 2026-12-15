@@ -1,36 +1,33 @@
-import { SvgLoader, useUid, easeInOutCubic, fract, type LoaderMeta, type LoaderProps } from '../../lib';
+import { SvgLoader, useUid, clamp, easeInOutCubic, easeInOutQuint, fract, type LoaderMeta, type LoaderProps } from '../../lib';
+import { arc, q } from './_utils';
 
-/** A gradient arc that stretches and contracts while rotating (Material-style, refined). */
+const R = 38, SW = 9, P = 1.45, MIN = 0.05, A = 0.68;
+
+/** The classic stretch-and-snap arc: head races ahead, tail snaps after it, all while turning. */
 export function GradientArc(props: LoaderProps) {
-  const id = useUid('garc');
-  const C = 2 * Math.PI * 38;
+  const glow = useUid('garc-glow');
   return (
     <SvgLoader
       {...props}
       onFrame={(t, _dt, svg) => {
-        const arc = svg.querySelector<SVGCircleElement>('[data-arc]')!;
-        const p = fract(t / 1.6);
-        const head = easeInOutCubic(Math.min(1, p * 2));
-        const tail = easeInOutCubic(Math.max(0, p * 2 - 1));
-        const len = Math.max(0.04, head - tail) * C * 0.8;
-        const off = -(tail * 0.8 + Math.floor(t / 1.6) * 0.2) * C;
-        arc.setAttribute('stroke-dasharray', `${len} ${C}`);
-        arc.setAttribute('stroke-dashoffset', `${off}`);
-        svg.querySelector('[data-rot]')!.setAttribute('transform', `rotate(${(t * 140) % 360} 50 50)`);
+        const k = Math.floor(t / P), p = fract(t / P);
+        const head = easeInOutQuint(clamp(p / 0.6));
+        const tail = easeInOutCubic(clamp((p - 0.38) / 0.62));
+        const start = (k + tail) * A + t * 0.32;
+        const len = MIN + (head - tail) * A;
+        for (const el of q(svg, 'a')) arc(el, start, len);
       }}
     >
       {({ color, accent }) => (
         <>
           <defs>
-            <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor={accent} />
-              <stop offset="1" stopColor={color} />
-            </linearGradient>
+            <filter id={glow} x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="2.8" />
+            </filter>
           </defs>
-          <circle cx="50" cy="50" r="38" fill="none" stroke={color} strokeOpacity={0.1} strokeWidth="6" />
-          <g data-rot="">
-            <circle data-arc="" cx="50" cy="50" r="38" fill="none" stroke={`url(#${id})`} strokeWidth="6" strokeLinecap="round" />
-          </g>
+          <circle cx="50" cy="50" r={R} fill="none" stroke={color} strokeOpacity={0.1} strokeWidth={SW} />
+          <circle data-a="" cx="50" cy="50" r={R} pathLength={100} transform="rotate(-90 50 50)" fill="none" stroke={accent} strokeOpacity={0.7} strokeWidth={SW + 2} strokeLinecap="round" filter={`url(#${glow})`} />
+          <circle data-a="" cx="50" cy="50" r={R} pathLength={100} transform="rotate(-90 50 50)" fill="none" stroke={color} strokeWidth={SW} strokeLinecap="round" />
         </>
       )}
     </SvgLoader>
@@ -43,7 +40,7 @@ export const gradientArcMeta: LoaderMeta = {
   category: 'rings-progress',
   renderer: 'svg',
   dimension: '2d',
-  description: 'A gradient arc that stretches, contracts and spins.',
-  tags: ['spinner', 'arc', 'gradient', 'classic'],
+  description: 'The classic arc that stretches out and snaps back while it turns, over a soft glow.',
+  tags: ['spinner', 'arc', 'stretch', 'classic'],
   component: GradientArc,
 };

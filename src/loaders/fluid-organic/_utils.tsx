@@ -29,3 +29,71 @@ export function loopNoise(seed: number, t: number, period: number, r = 1.2) {
   const a = (t / period) * TAU;
   return noise2(seed * 13.37 + Math.cos(a) * r, seed * 7.31 + Math.sin(a) * r);
 }
+
+/**
+ * Goo + glow in one filter: blur → sharpen alpha (shapes melt together, crisp edge), then a soft
+ * accent-tinted halo of the merged shape is laid underneath. Units are viewBox units.
+ */
+export function GooGlowFilter({
+  id,
+  blur = 3,
+  sharp = 20,
+  shift = -8,
+  glow = 4,
+  glowColor,
+  glowOpacity = 0.55,
+}: {
+  id: string;
+  blur?: number;
+  sharp?: number;
+  shift?: number;
+  glow?: number;
+  glowColor: string;
+  glowOpacity?: number;
+}) {
+  return (
+    <filter id={id} x="-20" y="-20" width="140" height="140" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+      <feGaussianBlur in="SourceGraphic" stdDeviation={blur} result="b" />
+      <feColorMatrix in="b" mode="matrix" values={`1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 ${sharp} ${shift}`} result="goo" />
+      <feGaussianBlur in="goo" stdDeviation={glow} result="gb" />
+      <feFlood floodColor={glowColor} floodOpacity={glowOpacity} result="fl" />
+      <feComposite in="fl" in2="gb" operator="in" result="halo" />
+      <feMerge>
+        <feMergeNode in="halo" />
+        <feMergeNode in="goo" />
+      </feMerge>
+    </filter>
+  );
+}
+
+/** Soft halo only (for non-goo shapes): blurred, accent-tinted copy under the source. */
+export function GlowFilter({ id, glow = 4, glowColor, glowOpacity = 0.5 }: { id: string; glow?: number; glowColor: string; glowOpacity?: number }) {
+  return (
+    <filter id={id} x="-20" y="-20" width="140" height="140" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation={glow} result="gb" />
+      <feFlood floodColor={glowColor} floodOpacity={glowOpacity} result="fl" />
+      <feComposite in="fl" in2="gb" operator="in" result="halo" />
+      <feMerge>
+        <feMergeNode in="halo" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  );
+}
+
+/** querySelectorAll as an array. */
+export const qa = <T extends Element = SVGElement>(root: Element, sel: string) => Array.from(root.querySelectorAll<T>(sel));
+
+/** Set numeric attributes in one go. */
+export function attrs(el: Element | null | undefined, a: Record<string, number | string>) {
+  if (!el) return;
+  for (const k in a) {
+    const v = a[k];
+    el.setAttribute(k, typeof v === 'number' ? v.toFixed(2) : v);
+  }
+}
+
+/** easeOutBack-style overshoot. */
+export const easeOutBack = (x: number, s = 1.7) => 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2);
+/** Damped spring settle 0→1 with a wobble. */
+export const springTo = (x: number, k = 7, f = 10) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-k * x) * Math.cos(f * x) * (1 - x));

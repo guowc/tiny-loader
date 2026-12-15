@@ -1,34 +1,43 @@
 import type { LoaderMeta } from '../../lib';
-import { gridDiagonalWaveMeta } from './GridDiagonalWave';
 import { gridRippleMeta } from './GridRipple';
 import { lifeGliderMeta } from './LifeGlider';
-import { gridSnakeMeta } from './GridSnake';
 import { scanMatrixMeta } from './ScanMatrix';
-import { halftoneOrbMeta } from './HalftoneOrb';
+import { gridSnakeMeta } from './GridSnake';
+import { gridDiagonalWaveMeta } from './GridDiagonalWave';
 import { isoTileCascadeMeta } from './IsoTileCascade';
-import { splitFlapMeta } from './SplitFlap';
-import { checkerMorphMeta } from './CheckerMorph';
 import { slidingPuzzleMeta } from './SlidingPuzzle';
-export * from './GridDiagonalWave';
+import { gridDotSwellMeta } from './GridDotSwell';
+import { gridTileFlipMeta } from './GridTileFlip';
+import { gridGatherMeta } from './GridGather';
+import { gridDominoWaveMeta } from './GridDominoWave';
+import { gridBlockDropMeta } from './GridBlockDrop';
+import { gridQuarterTurnMeta } from './GridQuarterTurn';
 export * from './GridRipple';
 export * from './LifeGlider';
-export * from './GridSnake';
 export * from './ScanMatrix';
-export * from './HalftoneOrb';
+export * from './GridSnake';
+export * from './GridDiagonalWave';
 export * from './IsoTileCascade';
-export * from './SplitFlap';
-export * from './CheckerMorph';
 export * from './SlidingPuzzle';
+export * from './GridDotSwell';
+export * from './GridTileFlip';
+export * from './GridGather';
+export * from './GridDominoWave';
+export * from './GridBlockDrop';
+export * from './GridQuarterTurn';
 
 export const gridMatrix: LoaderMeta[] = [
-  gridDiagonalWaveMeta,
   gridRippleMeta,
   lifeGliderMeta,
-  gridSnakeMeta,
   scanMatrixMeta,
-  halftoneOrbMeta,
+  gridSnakeMeta,
+  gridDiagonalWaveMeta,
   isoTileCascadeMeta,
-  splitFlapMeta,
-  checkerMorphMeta,
   slidingPuzzleMeta,
+  gridDotSwellMeta,
+  gridTileFlipMeta,
+  gridGatherMeta,
+  gridDominoWaveMeta,
+  gridBlockDropMeta,
+  gridQuarterTurnMeta,
 ];

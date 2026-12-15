@@ -1,33 +1,42 @@
 import type { LoaderMeta } from '../../lib';
 import { shimmerTextMeta } from './ShimmerText';
-import { streamingLinesMeta } from './StreamingLines';
-import { decodeGlyphsMeta } from './DecodeGlyphs';
 import { liquidEllipsisMeta } from './LiquidEllipsis';
-import { waveLettersMeta } from './WaveLetters';
-import { skeletonShimmerMeta } from './SkeletonShimmer';
-import { codeWriterMeta } from './CodeWriter';
 import { ghostTokensMeta } from './GhostTokens';
-import { glyphRainMeta } from './GlyphRain';
+import { caretStreamMeta } from './CaretStream';
 import { chatBubbleMeta } from './ChatBubble';
+import { skeletonShimmerMeta } from './SkeletonShimmer';
+import { asteriskThinkMeta } from './AsteriskThink';
+import { selectSweepMeta } from './SelectSweep';
+import { braceBreathMeta } from './BraceBreath';
+import { tokenOdometerMeta } from './TokenOdometer';
+import { chatStackMeta } from './ChatStack';
+import { tokenDropMeta } from './TokenDrop';
+import { keycapPressMeta } from './KeycapPress';
 export * from './ShimmerText';
-export * from './StreamingLines';
-export * from './DecodeGlyphs';
 export * from './LiquidEllipsis';
-export * from './WaveLetters';
-export * from './SkeletonShimmer';
-export * from './CodeWriter';
 export * from './GhostTokens';
-export * from './GlyphRain';
+export * from './CaretStream';
 export * from './ChatBubble';
+export * from './SkeletonShimmer';
+export * from './AsteriskThink';
+export * from './SelectSweep';
+export * from './BraceBreath';
+export * from './TokenOdometer';
+export * from './ChatStack';
+export * from './TokenDrop';
+export * from './KeycapPress';
 export const textTyping: LoaderMeta[] = [
   shimmerTextMeta,
-  streamingLinesMeta,
-  decodeGlyphsMeta,
   liquidEllipsisMeta,
-  waveLettersMeta,
-  skeletonShimmerMeta,
-  codeWriterMeta,
   ghostTokensMeta,
-  glyphRainMeta,
+  caretStreamMeta,
   chatBubbleMeta,
+  skeletonShimmerMeta,
+  asteriskThinkMeta,
+  selectSweepMeta,
+  braceBreathMeta,
+  tokenOdometerMeta,
+  chatStackMeta,
+  tokenDropMeta,
+  keycapPressMeta,
 ];

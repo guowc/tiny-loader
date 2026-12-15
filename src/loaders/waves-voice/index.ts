@@ -1,34 +1,43 @@
 import type { LoaderMeta } from '../../lib';
 import { voiceEqualizerMeta } from './VoiceEqualizer';
-import { siriWavesMeta } from './SiriWaves';
-import { audioRingMeta } from './AudioRing';
-import { lissajousScopeMeta } from './LissajousScope';
-import { voiceRipplesMeta } from './VoiceRipples';
 import { wavePacketMeta } from './WavePacket';
 import { dotWaveMeta } from './DotWave';
-import { radialSpectrumMeta } from './RadialSpectrum';
+import { bounceWaveMeta } from './BounceWave';
+import { assistantLobesMeta } from './AssistantLobes';
+import { micPulseMeta } from './MicPulse';
+import { haloSpectrumMeta } from './HaloSpectrum';
+import { memoWaveformMeta } from './MemoWaveform';
+import { listeningPillMeta } from './ListeningPill';
 import { ecgPulseMeta } from './EcgPulse';
-import { waveTerrainMeta } from './WaveTerrain';
+import { assistantDotsMeta } from './AssistantDots';
+import { soundArcsMeta } from './SoundArcs';
+import { pluckedStringMeta } from './PluckedString';
 export * from './VoiceEqualizer';
-export * from './SiriWaves';
-export * from './AudioRing';
-export * from './LissajousScope';
-export * from './VoiceRipples';
 export * from './WavePacket';
 export * from './DotWave';
-export * from './RadialSpectrum';
+export * from './BounceWave';
+export * from './AssistantLobes';
+export * from './MicPulse';
+export * from './HaloSpectrum';
+export * from './MemoWaveform';
+export * from './ListeningPill';
 export * from './EcgPulse';
-export * from './WaveTerrain';
+export * from './AssistantDots';
+export * from './SoundArcs';
+export * from './PluckedString';
 
 export const wavesVoice: LoaderMeta[] = [
   voiceEqualizerMeta,
-  siriWavesMeta,
-  audioRingMeta,
-  lissajousScopeMeta,
-  voiceRipplesMeta,
   wavePacketMeta,
   dotWaveMeta,
-  radialSpectrumMeta,
+  bounceWaveMeta,
+  assistantLobesMeta,
+  micPulseMeta,
+  haloSpectrumMeta,
+  memoWaveformMeta,
+  listeningPillMeta,
   ecgPulseMeta,
-  waveTerrainMeta,
+  assistantDotsMeta,
+  soundArcsMeta,
+  pluckedStringMeta,
 ];
