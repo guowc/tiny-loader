@@ -1,7 +1,7 @@
 import { SvgLoader, useUid, easeOutCubic, easeInOutSine, fract, TAU, type LoaderMeta, type LoaderProps } from '../../lib';
 
 const PERIOD = 2;
-const TENT = [-0.78, -0.47, -0.16, 0.16, 0.47, 0.78];
+const TENT = [-0.7, -0.24, 0.24, 0.7];
 
 /** Contraction 0→1 fast, release 1→0 slow: a jellyfish swim stroke. */
 const pulse = (p: number) => (p < 0.28 ? easeOutCubic(p / 0.28) : 1 - easeInOutSine((p - 0.28) / 0.72));
@@ -59,8 +59,8 @@ export function Jellyfish(props: LoaderProps) {
           <defs>
             <radialGradient id={`${id}-b`} cx="0.5" cy="0.85" r="0.9">
               <stop offset="0" stopColor={accent} stopOpacity="0.95" />
-              <stop offset="0.7" stopColor={color} stopOpacity="0.55" />
-              <stop offset="1" stopColor={color} stopOpacity="0.7" />
+              <stop offset="0.7" stopColor={color} stopOpacity="0.8" />
+              <stop offset="1" stopColor={color} stopOpacity="0.9" />
             </radialGradient>
             <radialGradient id={`${id}-g`}>
               <stop offset="0" stopColor={accent} stopOpacity="0.35" />
@@ -74,13 +74,13 @@ export function Jellyfish(props: LoaderProps) {
           <ellipse data-glow="" cx="50" cy="30" rx="30" ry="22" fill={`url(#${id}-g)`} />
           <g fill="none" strokeLinecap="round" stroke={`url(#${id}-t)`}>
             {TENT.map((_, i) => (
-              <path key={i} data-t="" strokeWidth="1.8" />
+              <path key={i} data-t="" strokeWidth="2.8" />
             ))}
-            <path data-t="" strokeWidth="3" stroke={accent} strokeOpacity={0.55} />
-            <path data-t="" strokeWidth="3" stroke={accent} strokeOpacity={0.55} />
+            <path data-t="" strokeWidth="3.6" stroke={accent} strokeOpacity={0.7} />
+            <path data-t="" strokeWidth="3.6" stroke={accent} strokeOpacity={0.7} />
           </g>
           <path data-bell="" fill={`url(#${id}-b)`} />
-          <path data-inner="" fill="none" stroke="#fff" strokeOpacity={0.28} strokeWidth="1.2" strokeLinecap="round" />
+          <path data-inner="" fill="none" stroke="#fff" strokeOpacity={0.4} strokeWidth="2" strokeLinecap="round" />
         </>
       )}
     </SvgLoader>

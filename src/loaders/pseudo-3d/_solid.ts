@@ -1,4 +1,4 @@
-import { alpha, clamp, lerp, smoothstep, TAU, type Vec3 } from '../../lib';
+import { alpha, clamp, lerp, mix, smoothstep, TAU, type Vec3 } from '../../lib';
 
 export const add = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 export const sub = (a: Vec3, b: Vec3): Vec3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -60,3 +60,102 @@ export function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: num
   ctx.fill();
   ctx.restore();
 }
+
+/* ---------- shaded-mesh renderer shared by the solid loaders ---------- */
+
+export const DARK = '#0c0c13';
+const HALF = norm([LIGHT[0], LIGHT[1], LIGHT[2] - 1]);
+
+export type Face = {
+  /** World-space corners (already rotated / placed). */
+  p: Vec3[];
+  /** Base colour of the outward side. */
+  tint: string;
+  /** Colour of the inner side for two-sided faces (defaults to tint). */
+  back?: string;
+  /** Draw from both sides (thin plates, petals). */
+  two?: boolean;
+  /** Object centre: orients the normal outward (ignores winding). */
+  o?: Vec3;
+  /** 0..1 self-illumination toward tint (accent glow faces). */
+  emit?: number;
+  /** Extra depth bias added to the sort key (positive = drawn earlier). */
+  bias?: number;
+};
+
+type Prepared = { z: number; s: number[][]; fill: string; rim: number };
+
+/**
+ * Light, cull, depth-sort and paint a list of planar faces.
+ * Camera sits at z = -fov looking +z; screen y points down.
+ */
+export function drawFaces(
+  ctx: CanvasRenderingContext2D,
+  faces: Face[],
+  cx: number,
+  cy: number,
+  R: number,
+  fov: number,
+  opt: { edge?: string; lw?: number; spec?: number; amb?: number } = {},
+) {
+  const out: Prepared[] = [];
+  for (const f of faces) {
+    const c = centroid(f.p);
+    let n = norm(cross(sub(f.p[1], f.p[0]), sub(f.p[2], f.p[0])));
+    if (f.o && dot(n, sub(c, f.o)) < 0) n = mul(n, -1);
+    let tint = f.tint;
+    if (!facing(n, c, fov)) {
+      if (!f.two) continue;
+      n = mul(n, -1);
+      tint = f.back ?? f.tint;
+    }
+    const lum = lambert(n, opt.amb ?? 0.22);
+    const sp = Math.pow(Math.max(0, dot(n, HALF)), 18) * (opt.spec ?? 0.35);
+    let fill = mix(DARK, tint, clamp(lum + (f.emit ?? 0) * 0.6));
+    if (sp > 0.01) fill = mix(fill, '#ffffff', clamp(sp));
+    const s = f.p.map((p) => {
+      const k = fov / (fov + p[2]);
+      return [cx + p[0] * R * k, cy + p[1] * R * k];
+    });
+    out.push({ z: c[2] + (f.bias ?? 0), s, fill, rim: clamp(0.25 + 0.75 * Math.max(0, -n[2])) });
+  }
+  out.sort((a, b) => b.z - a.z);
+  ctx.lineJoin = 'round';
+  const lw = opt.lw ?? 0;
+  for (const q of out) {
+    polyPath(ctx, q.s);
+    ctx.fillStyle = q.fill;
+    ctx.fill();
+    ctx.strokeStyle = opt.edge ? alpha(opt.edge, 0.15 + 0.55 * q.rim) : q.fill;
+    ctx.lineWidth = lw || 0.75;
+    ctx.stroke();
+  }
+}
+
+/** Box faces (8 corners from half-sizes), transformed by fn. */
+export function box(hx: number, hy: number, hz: number, fn: (p: Vec3) => Vec3, tint: string, extra: Partial<Face> = {}): Face[] {
+  const v: Vec3[] = [];
+  for (let i = 0; i < 8; i++) v.push(fn([i & 1 ? hx : -hx, i & 2 ? hy : -hy, i & 4 ? hz : -hz]));
+  const o = fn([0, 0, 0]);
+  const quads = [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]];
+  return quads.map((q) => ({ p: q.map((i) => v[i]), tint, o, ...extra }));
+}
+
+/** A lit sphere: radial gradient with an off-centre highlight. */
+export function ball(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, tint: string, light = 1) {
+  if (r <= 0) return;
+  const g = ctx.createRadialGradient(x - r * 0.38, y - r * 0.42, r * 0.04, x, y, r);
+  g.addColorStop(0, mix(tint, '#ffffff', 0.55 * light));
+  g.addColorStop(0.35, mix(DARK, tint, 0.55 + 0.45 * light));
+  g.addColorStop(1, mix(DARK, tint, 0.22 * light + 0.08));
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, TAU);
+  ctx.fill();
+}
+
+/** Perspective projection to [sx, sy, scale]. */
+export const proj = (p: Vec3, cx: number, cy: number, R: number, fov: number) => {
+  const k = fov / (fov + p[2]);
+  return [cx + p[0] * R * k, cy + p[1] * R * k, k] as const;
+};

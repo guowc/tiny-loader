@@ -22,6 +22,7 @@ export function TrefoilDraw(props: LoaderProps) {
       {...props}
       onFrame={(t, _dt, svg) => {
         const path = svg.querySelector<SVGPathElement>('[data-line]')!;
+        const glow = svg.querySelector<SVGPathElement>('[data-glow]')!;
         if (!L) L = path.getTotalLength();
         const p = fract(t / PERIOD);
         const cyc = Math.floor(t / PERIOD);
@@ -31,12 +32,18 @@ export function TrefoilDraw(props: LoaderProps) {
         const len = Math.max(0.001, (head - tail) * L);
         path.setAttribute('stroke-dasharray', `${len} ${Math.max(0.001, L - len)}`);
         path.setAttribute('stroke-dashoffset', `${-((start + tail * L) % L)}`);
+        glow.setAttribute('stroke-dasharray', `${len} ${Math.max(0.001, L - len)}`);
+        glow.setAttribute('stroke-dashoffset', `${-((start + tail * L) % L)}`);
         const pt = path.getPointAtLength((start + head * L) % L);
         const dot = svg.querySelector<SVGCircleElement>('[data-dot]')!;
         dot.setAttribute('cx', `${pt.x}`);
         dot.setAttribute('cy', `${pt.y}`);
         const vis = Math.sin(Math.PI * clamp(p / 0.95)) ** 0.5;
         dot.setAttribute('opacity', `${vis}`);
+        const core = svg.querySelector<SVGCircleElement>('[data-core]')!;
+        core.setAttribute('cx', `${pt.x}`);
+        core.setAttribute('cy', `${pt.y}`);
+        core.setAttribute('opacity', `${vis}`);
         svg.querySelector('[data-rot]')!.setAttribute('transform', `rotate(${(t * 12) % 360} 50 50)`);
       }}
     >
@@ -48,15 +55,20 @@ export function TrefoilDraw(props: LoaderProps) {
               <stop offset="0.55" stopColor={color} />
               <stop offset="1" stopColor={accent} />
             </linearGradient>
+            <filter id={`${id}-b`} x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="3.2" />
+            </filter>
             <radialGradient id={`${id}-g`}>
               <stop offset="0" stopColor={accent} stopOpacity="0.7" />
               <stop offset="1" stopColor={accent} stopOpacity="0" />
             </radialGradient>
           </defs>
           <g data-rot="">
-            <path d={KNOT} fill="none" stroke={color} strokeOpacity={0.08} strokeWidth="4.5" strokeLinejoin="round" />
-            <path data-line="" d={KNOT} fill="none" stroke={`url(#${id})`} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-            <circle data-dot="" r="7" fill={`url(#${id}-g)`} />
+            <path d={KNOT} fill="none" stroke={color} strokeOpacity={0.09} strokeWidth="6.5" strokeLinejoin="round" />
+            <path data-glow="" d={KNOT} fill="none" stroke={accent} strokeOpacity={0.55} strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" filter={`url(#${id}-b)`} />
+            <path data-line="" d={KNOT} fill="none" stroke={`url(#${id})`} strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+            <circle data-dot="" r="11" fill={`url(#${id}-g)`} />
+            <circle data-core="" r="2.6" fill="#ffffff" fillOpacity={0.9} />
           </g>
         </>
       )}

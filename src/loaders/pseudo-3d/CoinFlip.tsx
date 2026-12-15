@@ -11,6 +11,7 @@ export function CoinFlip(props: LoaderProps) {
   const spec = useUid('coin-spec');
   const shadow = useUid('coin-shadow');
   const shadeId = useUid('coin-shade');
+  const haloF = useUid('coin-halo');
   return (
     <SvgLoader
       {...props}
@@ -26,7 +27,7 @@ export function CoinFlip(props: LoaderProps) {
         const showA = c >= 0; // face A toward viewer
         const off = (T / 2) * s;
         const front = cx + off * Math.sign(c || 1), back = cx - off * Math.sign(c || 1);
-        const [rimBack, rimRect, face, shade, sheen, emblemA, emblemB, ring] = nodes<SVGGraphicsElement>(svg, 'c');
+        const [rimBack, rimRect, face, shade, sheen, emblem, ring] = nodes<SVGGraphicsElement>(svg, 'c');
         attrs(rimBack, { cx: back, cy, rx });
         attrs(rimRect, { x: Math.min(front, back), y: cy - R, width: Math.abs(front - back), height: 2 * R });
         attrs(face, { cx: front, cy, rx, fill: `url(#${showA ? faceA : faceB})` });
@@ -37,8 +38,9 @@ export function CoinFlip(props: LoaderProps) {
         attrs(nodes(svg, 'spec')[0], { x1: h - 0.3, x2: h + 0.3 });
         attrs(sheen, { cx: front, cy, rx, opacity: 0.35 + 0.5 * Math.abs(s) });
         const sx = Math.max(0.001, Math.abs(c));
-        attrs(emblemA, { transform: `translate(${front.toFixed(2)} ${cy.toFixed(2)}) scale(${sx.toFixed(3)} 1)`, opacity: showA ? 1 : 0 });
-        attrs(emblemB, { transform: `translate(${front.toFixed(2)} ${cy.toFixed(2)}) scale(${sx.toFixed(3)} 1)`, opacity: showA ? 0 : 1 });
+        attrs(emblem, { transform: `translate(${front.toFixed(2)} ${cy.toFixed(2)}) scale(${sx.toFixed(3)} 1)`, 'fill-opacity': showA ? 0.55 : 0.4 });
+        // halo: a blurred accent disc behind the coin, flaring as it spins edge-on
+        attrs(nodes(svg, 'halo')[0], { cx, cy, rx: R * (0.75 + 0.35 * Math.abs(c)) + 4, ry: R + 4, opacity: 0.35 + 0.4 * lift });
         attrs(nodes(svg, 'sh')[0], { rx: 24 - lift * 8, 'fill-opacity': 0.9 - lift * 0.45 });
       }}
     >
@@ -62,11 +64,15 @@ export function CoinFlip(props: LoaderProps) {
               <stop offset="0" stopColor="#000" stopOpacity="0" />
               <stop offset="1" stopColor="#000" stopOpacity="0.38" />
             </linearGradient>
+            <filter id={haloF} x="-60%" y="-60%" width="220%" height="220%">
+              <feGaussianBlur stdDeviation="6" />
+            </filter>
             <radialGradient id={shadow}>
               <stop offset="0" stopColor={accent} stopOpacity="0.4" />
               <stop offset="1" stopColor={accent} stopOpacity="0" />
             </radialGradient>
           </defs>
+          <ellipse data-halo="" cx="50" cy="45" rx={R} ry={R} fill={accent} filter={`url(#${haloF})`} />
           <ellipse data-sh="" cx="50" cy="88" rx="24" ry="3.6" fill={`url(#${shadow})`} />
           <ellipse data-c="" cx="50" cy="45" rx={R} ry={R} fill={color} fillOpacity="0.28" />
           <rect data-c="" x="50" y="18" width="0" height={2 * R} fill={color} fillOpacity="0.28" />
@@ -74,13 +80,7 @@ export function CoinFlip(props: LoaderProps) {
           <ellipse data-c="" cx="50" cy="45" rx={R} ry={R} fill={`url(#${shadeId})`} />
           <ellipse data-c="" cx="50" cy="45" rx={R} ry={R} fill={`url(#${spec})`} />
           <path data-c="" d={SPARK} fill="#0b0b10" fillOpacity="0.55" />
-          <g data-c="" fill="#0b0b10" fillOpacity="0.5">
-            <circle r="3.2" />
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <circle key={i} r="1.9" cx={Math.cos((i * Math.PI) / 3) * 11} cy={Math.sin((i * Math.PI) / 3) * 11} />
-            ))}
-          </g>
-          <ellipse data-c="" cx="50" cy="45" rx={R} ry={R} fill="none" stroke="#0b0b10" strokeOpacity="0.25" strokeWidth="1" />
+          <ellipse data-c="" cx="50" cy="45" rx={R} ry={R} fill="none" stroke="#0b0b10" strokeOpacity="0.3" strokeWidth="1.6" />
         </>
       )}
     </SvgLoader>
@@ -93,7 +93,7 @@ export const coinFlipMeta: LoaderMeta = {
   category: 'pseudo-3d',
   renderer: 'svg',
   dimension: 'pseudo-3d',
-  description: 'A thick coin flipping on its axis with a sweeping specular glint.',
+  description: 'A thick glowing coin flipping on its axis with a sweeping specular glint.',
   tags: ['coin', 'flip', 'specular', 'disc'],
   component: CoinFlip,
 };

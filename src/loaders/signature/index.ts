@@ -1,2 +1,6 @@
 import type { LoaderMeta } from '../../lib';
-export const signature: LoaderMeta[] = [];
+import { signatureA } from './groupA';
+import { signatureB } from './groupB';
+export const signature: LoaderMeta[] = [...signatureA, ...signatureB];
+export * from './groupA';
+export * from './groupB';

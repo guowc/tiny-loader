@@ -15,7 +15,7 @@ export const FractalTree = createCanvasLoader(
       // grow 0-0.42, hold 0.42-0.78, retract 0.78-1 (never fully, the trunk stays)
       const G =
         p < 0.42 ? easeInOutSine(p / 0.42) : p < 0.78 ? 1 : 1 - easeInOutSine((p - 0.78) / 0.22);
-      const grow = 0.22 + 0.78 * G;
+      const grow = 0.34 + 0.66 * G;
       const bloom = smoothstep(0.85, 1, grow);
       glow(ctx, 50 * k, 48 * k, w * 0.42, accent, 0.18 + 0.14 * bloom);
       ctx.lineCap = 'round';

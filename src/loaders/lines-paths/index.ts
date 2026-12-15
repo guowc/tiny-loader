@@ -1,34 +1,43 @@
 import type { LoaderMeta } from '../../lib';
 import { infinitySnakeMeta } from './InfinitySnake';
-import { trefoilDrawMeta } from './TrefoilDraw';
-import { radialBurstMeta } from './RadialBurst';
-import { scribbleCircleMeta } from './ScribbleCircle';
-import { pendulumWaveMeta } from './PendulumWave';
-import { stringArtMeta } from './StringArt';
-import { spiralDrawMeta } from './SpiralDraw';
-import { zigzagMarchMeta } from './ZigzagMarch';
 import { ribbonTwistMeta } from './RibbonTwist';
-import { squareChaseMeta } from './SquareChase';
+import { trefoilDrawMeta } from './TrefoilDraw';
+import { spiralDrawMeta } from './SpiralDraw';
+import { cursiveLoopsMeta } from './CursiveLoops';
+import { jumpRopeMeta } from './JumpRope';
+import { foldingLineMeta } from './FoldingLine';
+import { bendingReedsMeta } from './BendingReeds';
+import { threeStrandBraidMeta } from './ThreeStrandBraid';
+import { chartLineDrawMeta } from './ChartLineDraw';
+import { nodeLinkMeta } from './NodeLink';
+import { hopTrailMeta } from './HopTrail';
+import { penToolCurveMeta } from './PenToolCurve';
 export * from './InfinitySnake';
-export * from './TrefoilDraw';
-export * from './RadialBurst';
-export * from './ScribbleCircle';
-export * from './PendulumWave';
-export * from './StringArt';
-export * from './SpiralDraw';
-export * from './ZigzagMarch';
 export * from './RibbonTwist';
-export * from './SquareChase';
+export * from './TrefoilDraw';
+export * from './SpiralDraw';
+export * from './CursiveLoops';
+export * from './JumpRope';
+export * from './FoldingLine';
+export * from './BendingReeds';
+export * from './ThreeStrandBraid';
+export * from './ChartLineDraw';
+export * from './NodeLink';
+export * from './HopTrail';
+export * from './PenToolCurve';
 
 export const linesPaths: LoaderMeta[] = [
   infinitySnakeMeta,
-  trefoilDrawMeta,
-  radialBurstMeta,
-  scribbleCircleMeta,
-  pendulumWaveMeta,
-  stringArtMeta,
-  spiralDrawMeta,
-  zigzagMarchMeta,
   ribbonTwistMeta,
-  squareChaseMeta,
+  trefoilDrawMeta,
+  spiralDrawMeta,
+  cursiveLoopsMeta,
+  jumpRopeMeta,
+  foldingLineMeta,
+  bendingReedsMeta,
+  threeStrandBraidMeta,
+  chartLineDrawMeta,
+  nodeLinkMeta,
+  hopTrailMeta,
+  penToolCurveMeta,
 ];
