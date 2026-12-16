@@ -2,7 +2,7 @@
 
 # Tiny Loader
 
-**113 procedural, silky loading animations for AI products.**
+**100+ procedural, silky loading animations for AI products.**
 React · Canvas · SVG · 2D & pseudo-3D · zero runtime dependencies
 
 [**Live gallery →**](https://guowc.github.io/tiny-loader/) · [中文说明](#中文说明)
@@ -13,9 +13,9 @@ React · Canvas · SVG · 2D & pseudo-3D · zero runtime dependencies
 
 ## Why
 
-AI products spend a lot of time *thinking*. A generic spinner says "wait"; a good loader says "something intelligent is happening". Tiny Loader is a library of 113 hand-tuned, code-generated loaders — neural networks, token streams, voice orbs, tesseracts, flow fields — each a single file, seamlessly looping, and themeable with two colors.
+AI products spend a lot of time *thinking*. A generic spinner says "wait"; a good loader says "something intelligent is happening". Tiny Loader is a library of 100+ hand-tuned, code-generated loaders — token streams, voice orbs, tumbling cubes, liquid blobs — each a single file, seamlessly looping, and themeable with two colors.
 
-- **113 loaders in 11 categories** — AI thinking, voice waves, pseudo-3D solids, generative art and more
+- **100+ loaders in 11 categories** — AI thinking, voice waves, pseudo-3D solids, fluid forms and more
 - **Canvas & SVG** — pick per loader; canvas for particles and depth, SVG for crisp vector motion
 - **Pseudo-3D without WebGL** — perspective projection, depth sorting, back-face dimming
 - **Two-color theming** — `color` (defaults to `currentColor`) + `accent`
@@ -32,11 +32,11 @@ npm i tiny-loader
 ## Usage
 
 ```tsx
-import { NeuralPulse, BreathingOrb, Tesseract } from 'tiny-loader';
+import { GradientArc, BreathingOrb, TumblingCube } from 'tiny-loader';
 
-<NeuralPulse />                                   // 96px, currentColor + violet accent
+<GradientArc />                                   // 96px, currentColor + violet accent
 <BreathingOrb size=160 accent="#22d3ee" />
-<Tesseract size=48 color="#fff" speed=1.5 label="Generating answer" />
+<TumblingCube size=48 color="#fff" speed=1.5 label="Generating answer" />
 ```
 
 ### Props (all loaders)
@@ -83,7 +83,6 @@ export const MyPulse = createCanvasLoader({
 | `BreathingOrb` | canvas | 2d | A voice-assistant orb of layered gradient blobs breathing with a soft noisy edge. |
 | `DiffusionDenoise` | canvas | 2d | Random grain denoises step by step into a clean glowing ring, then diffuses back. |
 | `EmbeddingConstellation` | svg | 2d | Drifting embedding points link up into a constellation that grows from a seed node. |
-| `NeuralPulse` | canvas | pseudo-3d | Neurons on a rotating sphere with signals hopping along synapses. |
 | `ReasoningChain` | svg | 2d | Thought bubbles pop up in a chain and swell into a bubble of hopping dots. |
 | `SparkStar` | svg | 2d | A four-point spark turns a quarter at a time, breathing and shedding twinkles. |
 | `ThoughtTree` | svg | 2d | A chain-of-thought dot hops down a branching tree, lighting a new path each pass. |
@@ -228,22 +227,6 @@ export const MyPulse = createCanvasLoader({
 | `PieSweep` | svg | 2d | A clock hand sweeps as pie slices pop in behind it, then pop out on the next turn. |
 | `SegmentComet` | svg | 2d | Twelve ticks lit by a smoothly travelling comet with a soft fading tail. |
 
-### Generative · 生成艺术 (10)
-
-| Component | Renderer | Dim | Description |
-|---|---|---|---|
-| `FernGrowth` | svg | 2d | An L-system fern unfurls from its root outward, sways, then dissolves and regrows. |
-| `FractalTree` | canvas | 2d | A recursive tree grows branch by branch, sways, then retracts and regrows. |
-| `LorenzAttractor` | canvas | pseudo-3d | The Lorenz strange attractor rotating in 3D as comets race along its wings. |
-| `NoiseFlowField` | canvas | 2d | Particles glide through a curl-noise field, each trailing a silky tapered wisp. |
-| `PhyllotaxisBloom` | svg | 2d | A golden-angle sunflower spiral blooming in waves that ripple outward. |
-| `RhodoneaTrace` | svg | 2d | A ten-petal rose curve traced by a glowing pen whose ink fades behind it. |
-| `SierpinskiZoom` | svg | 2d | A seamless infinite zoom into a Sierpinski triangle, diving to a new corner each cycle. |
-| `TopoContours` | canvas | 2d | Topographic contour lines of a shifting noise terrain, rising like a slow tide. |
-| `TruchetWeave` | svg | 2d | Truchet tiles flip in a ripple from the centre, re-weaving a maze of curves. |
-| `VoronoiPulse` | canvas | 2d | Drifting Voronoi cells breathe as a pulse of light ripples outward through them. |
-
-
 ## Development
 
 ```bash
@@ -257,15 +240,15 @@ Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). New loader ide
 
 ## 中文说明
 
-Tiny Loader 是一套为 AI 产品打造的程序化 loading 动效库：113 个动效、11 个分类，React + Canvas/SVG 渲染，涵盖 2D 与伪 3D（无需 WebGL）。每个动效一个文件、无缝循环、双色主题（`color` + `accent`），离屏/后台自动暂停，支持 `prefers-reduced-motion`。
+Tiny Loader 是一套为 AI 产品打造的程序化 loading 动效库：100+ 个动效、11 个分类，React + Canvas/SVG 渲染，涵盖 2D 与伪 3D（无需 WebGL）。每个动效一个文件、无缝循环、双色主题（`color` + `accent`），离屏/后台自动暂停，支持 `prefers-reduced-motion`。
 
 ```bash
 npm i tiny-loader
 ```
 
 ```tsx
-import { NeuralPulse } from 'tiny-loader';
-<NeuralPulse size={120} accent="#8b5cf6" />
+import { GradientArc } from 'tiny-loader';
+<GradientArc size={120} accent="#8b5cf6" />
 ```
 
 在线画廊：https://guowc.github.io/tiny-loader/ ，欢迎提 issue 和 PR。

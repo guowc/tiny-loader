@@ -1,34 +1,43 @@
 import type { LoaderMeta } from '../../lib';
 import { infinitySnakeMeta } from './InfinitySnake';
-import { trefoilDrawMeta } from './TrefoilDraw';
-import { radialBurstMeta } from './RadialBurst';
-import { scribbleCircleMeta } from './ScribbleCircle';
-import { pendulumWaveMeta } from './PendulumWave';
-import { stringArtMeta } from './StringArt';
-import { spiralDrawMeta } from './SpiralDraw';
-import { zigzagMarchMeta } from './ZigzagMarch';
 import { ribbonTwistMeta } from './RibbonTwist';
-import { squareChaseMeta } from './SquareChase';
+import { ribbonBowMeta } from './RibbonBow';
+import { glossyWormMeta } from './GlossyWorm';
+import { cursiveLoopsMeta } from './CursiveLoops';
+import { ribbonUnrollMeta } from './RibbonUnroll';
+import { foldingLineMeta } from './FoldingLine';
+import { swingCordMeta } from './SwingCord';
+import { candyStripeTubeMeta } from './CandyStripeTube';
+import { rubberSlingshotMeta } from './RubberSlingshot';
+import { elasticTetherMeta } from './ElasticTether';
+import { hopTrailMeta } from './HopTrail';
+import { paintSwooshMeta } from './PaintSwoosh';
 export * from './InfinitySnake';
-export * from './TrefoilDraw';
-export * from './RadialBurst';
-export * from './ScribbleCircle';
-export * from './PendulumWave';
-export * from './StringArt';
-export * from './SpiralDraw';
-export * from './ZigzagMarch';
 export * from './RibbonTwist';
-export * from './SquareChase';
+export * from './RibbonBow';
+export * from './GlossyWorm';
+export * from './CursiveLoops';
+export * from './RibbonUnroll';
+export * from './FoldingLine';
+export * from './SwingCord';
+export * from './CandyStripeTube';
+export * from './RubberSlingshot';
+export * from './ElasticTether';
+export * from './HopTrail';
+export * from './PaintSwoosh';
 
 export const linesPaths: LoaderMeta[] = [
   infinitySnakeMeta,
-  trefoilDrawMeta,
-  radialBurstMeta,
-  scribbleCircleMeta,
-  pendulumWaveMeta,
-  stringArtMeta,
-  spiralDrawMeta,
-  zigzagMarchMeta,
   ribbonTwistMeta,
-  squareChaseMeta,
+  ribbonBowMeta,
+  glossyWormMeta,
+  cursiveLoopsMeta,
+  ribbonUnrollMeta,
+  foldingLineMeta,
+  swingCordMeta,
+  candyStripeTubeMeta,
+  rubberSlingshotMeta,
+  elasticTetherMeta,
+  hopTrailMeta,
+  paintSwooshMeta,
 ];

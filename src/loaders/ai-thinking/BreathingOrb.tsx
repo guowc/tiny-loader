@@ -1,64 +1,86 @@
-import { createCanvasLoader, alpha, mix, noise2, TAU, type LoaderMeta } from '../../lib';
+import { createCanvasLoader, alpha, mix, TAU, type LoaderMeta } from '../../lib';
+import { contact } from './_material';
 
-const STEPS = 72;
+const STEPS = 64;
 
-/** A voice-assistant style orb: layered gradient blobs breathing with a soft noisy edge. */
+/** A voice-assistant orb: a smooth glassy sphere breathing while two light lobes swirl inside it. */
 export const BreathingOrb = createCanvasLoader(
   {
     draw: ({ ctx, t, w, h, color, accent }) => {
       const cx = w / 2, cy = h / 2;
-      const breath = 0.5 - 0.5 * Math.cos((t * TAU) / 3.4);
-      const R = w * (0.27 + 0.025 * breath);
-      // outer halo
-      let g = ctx.createRadialGradient(cx, cy, R * 0.6, cx, cy, R * 1.75);
-      g.addColorStop(0, alpha(accent, 0.22 + 0.12 * breath));
+      const breath = 0.5 - 0.5 * Math.cos((t * TAU) / 3);
+      const R = w * (0.27 + 0.03 * breath);
+      // floor shadow: tightens as the orb swells (it sinks a touch)
+      contact(ctx, cx, cy + w * 0.36, R * (0.95 + 0.1 * breath), w * 0.035, 0.38 + 0.1 * breath);
+      // halo
+      let g = ctx.createRadialGradient(cx, cy, R * 0.7, cx, cy, R * 1.7);
+      g.addColorStop(0, alpha(accent, 0.28 + 0.14 * breath));
       g.addColorStop(1, alpha(accent, 0));
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
 
-      const blob = (seed: number, amp: number, rs: number, rot: number) => {
+      // gently liquid silhouette (low-frequency, never noisy)
+      const shape = () => {
         ctx.beginPath();
         for (let i = 0; i <= STEPS; i++) {
           const a = (i / STEPS) * TAU;
-          const n = noise2(Math.cos(a) * 1.3 + seed + Math.cos(t * 0.7 + seed) * 0.6, Math.sin(a) * 1.3 + Math.sin(t * 0.55 + seed) * 0.6);
-          const r = R * rs * (1 + amp * n);
-          const x = cx + Math.cos(a + rot) * r, y = cy + Math.sin(a + rot) * r;
+          const r = R * (1 + 0.03 * Math.sin(3 * a + t * 1.4) * breath + 0.022 * Math.sin(2 * a - t * 1.1));
+          const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
           if (i) ctx.lineTo(x, y);
           else ctx.moveTo(x, y);
         }
         ctx.closePath();
       };
+      ctx.save();
+      shape();
+      g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.1, cx, cy, R * 1.05);
+      g.addColorStop(0, mix(accent, color, 0.45));
+      g.addColorStop(0.6, alpha(accent, 0.9));
+      g.addColorStop(1, mix(accent, '#000000', 0.45));
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.clip();
+      // swirling lobes
       ctx.globalCompositeOperation = 'lighter';
-      const layers = [
-        { seed: 0, amp: 0.09, rs: 1.0, c: accent, a: 0.38 },
-        { seed: 3.1, amp: 0.12, rs: 0.94, c: mix(accent, color, 0.35), a: 0.2 },
-        { seed: 7.7, amp: 0.1, rs: 0.86, c: color, a: 0.12 },
-      ];
-      layers.forEach((L, k) => {
-        const ang = t * (0.5 + k * 0.17) * (k % 2 ? -1 : 1) + k * 2;
-        const ox = cx + Math.cos(ang) * R * 0.45, oy = cy + Math.sin(ang) * R * 0.45;
-        const gg = ctx.createRadialGradient(ox, oy, 0, cx, cy, R * 1.15);
-        gg.addColorStop(0, alpha(L.c, L.a * 1.5));
-        gg.addColorStop(0.55, alpha(L.c, L.a * 0.6));
-        gg.addColorStop(1, alpha(L.c, L.a * 0.12));
-        ctx.fillStyle = gg;
-        blob(L.seed, L.amp * (0.7 + 0.6 * breath), L.rs, ang * 0.2);
-        ctx.fill();
-      });
-      ctx.globalCompositeOperation = 'source-over';
+      const lobe = (ang: number, d: number, rad: number, c: string, a: number) => {
+        const x = cx + Math.cos(ang) * R * d, y = cy + Math.sin(ang) * R * d;
+        const lg = ctx.createRadialGradient(x, y, 0, x, y, R * rad);
+        lg.addColorStop(0, alpha(c, a));
+        lg.addColorStop(1, alpha(c, 0));
+        ctx.fillStyle = lg;
+        ctx.fillRect(cx - R * 1.2, cy - R * 1.2, R * 2.4, R * 2.4);
+      };
+      lobe(t * 1.1, 0.5, 0.85, color, 0.5);
+      lobe(-t * 0.8 + 2.4, 0.55, 0.9, accent, 0.7);
+      lobe(t * 0.6 + 4.2, 0.35, 0.6, mix(color, accent, 0.4), 0.35);
+      ctx.restore();
       // specular sheen
-      const hx = cx - R * 0.35, hy = cy - R * 0.42;
-      g = ctx.createRadialGradient(hx, hy, 0, hx, hy, R * 0.7);
-      g.addColorStop(0, 'rgba(255,255,255,0.22)');
+      const hx = cx - R * 0.34, hy = cy - R * 0.4;
+      g = ctx.createRadialGradient(hx, hy, 0, hx, hy, R * 0.55);
+      g.addColorStop(0, 'rgba(255,255,255,0.38)');
       g.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.arc(hx, hy, R * 0.7, 0, TAU);
+      ctx.arc(hx, hy, R * 0.55, 0, TAU);
       ctx.fill();
-      // rim
-      ctx.lineWidth = Math.max(0.6, w / 160);
-      ctx.strokeStyle = alpha(color, 0.18 + 0.1 * breath);
-      blob(0, 0.09 * (0.7 + 0.6 * breath), 1.0, t * 0.1);
+      // crisp specular hotspot
+      const px = cx - R * 0.42, py = cy - R * 0.5;
+      g = ctx.createRadialGradient(px, py, 0, px, py, R * 0.2);
+      g.addColorStop(0, 'rgba(255,255,255,0.85)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.ellipse(px, py, R * 0.2, R * 0.13, -0.7, 0, TAU);
+      ctx.fill();
+      // rim: light on the lit edge, accent bounce light on the lower edge, dark silhouette between
+      ctx.lineWidth = Math.max(1, w * 0.014);
+      const rg = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+      rg.addColorStop(0, 'rgba(255,255,255,0.6)');
+      rg.addColorStop(0.4, alpha(color, 0.12));
+      rg.addColorStop(0.75, alpha('#000000', 0.25));
+      rg.addColorStop(1, alpha(mix(accent, '#ffffff', 0.4), 0.55 + 0.2 * breath));
+      ctx.strokeStyle = rg;
+      shape();
       ctx.stroke();
     },
   },
@@ -71,7 +93,7 @@ export const breathingOrbMeta: LoaderMeta = {
   category: 'ai-thinking',
   renderer: 'canvas',
   dimension: '2d',
-  description: 'A voice-assistant orb of layered gradient blobs breathing with a soft noisy edge.',
-  tags: ['orb', 'voice', 'gradient', 'blob', 'breathing'],
+  description: 'A glassy voice-assistant orb breathing while light lobes swirl inside.',
+  tags: ['orb', 'voice', 'gradient', 'breathing', 'siri'],
   component: BreathingOrb,
 };

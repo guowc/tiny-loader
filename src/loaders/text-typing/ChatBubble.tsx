@@ -1,85 +1,90 @@
-import { SvgLoader, clamp, fract, lerp, smoothstep, easeInOutCubic, type LoaderMeta, type LoaderProps } from '../../lib';
-import { qa } from './_utils';
+import { createCanvasLoader, alpha, mix, fract, lerp, clamp, smoothstep, easeInOutCubic, type LoaderMeta } from '../../lib';
+import { glow } from './_utils';
+import { contact, slab, sphere } from './_material';
 
-const X = 16, Y = 30, PAD = 8, ROW = 9, PH = 4.6;
-const ROWS = [
-  [11, 7, 15, 10],
-  [14, 8, 12, 9],
-  [10, 13],
-];
-const WORDS = ROWS.flatMap((r, row) => {
-  let x = X + PAD;
-  return r.map((w) => {
-    const o = { x, y: Y + PAD + row * ROW, w, row };
-    x += w + 3;
-    return o;
-  });
-});
-const T0 = 0.3, DT = 0.048;
-const DOTS_W = 30, DOTS_H = 16, FULL_W = 68;
-const P = 4.4;
+const P = 4.2;
+const LINES = [0.82, 0.66, 0.4];
 
-/** Bubble path with a small top-left "tail" corner. */
-const bubble = (w: number, h: number) => {
-  const r = Math.min(9, h / 2), r0 = 2.5;
-  return `M${X + r0} ${Y} H${X + w - r} A${r} ${r} 0 0 1 ${X + w} ${Y + r} V${Y + h - r} A${r} ${r} 0 0 1 ${X + w - r} ${Y + h} H${X + r} A${r} ${r} 0 0 1 ${X} ${Y + h - r} V${Y + r0} A${r0} ${r0} 0 0 1 ${X + r0} ${Y}Z`;
-};
-
-/** A chat reply being generated: typing dots, then the bubble grows as words stream in, then resets. */
-export function ChatBubble(props: LoaderProps) {
-  return (
-    <SvgLoader
-      {...props}
-      onFrame={(t, _dt, svg) => {
-        const p = fract(t / P);
-        const open = easeInOutCubic(smoothstep(0.2, 0.3, p)) * (1 - easeInOutCubic(smoothstep(0.86, 0.98, p)));
-        let rowsF = 0;
-        ROWS.forEach((_, r) => {
-          const k = WORDS.findIndex((w) => w.row === r);
-          rowsF += easeInOutCubic(smoothstep(T0 + k * DT - 0.05, T0 + k * DT + 0.03, p));
-        });
-        const fullH = PAD * 2 + PH + Math.max(0, rowsF - 1) * ROW;
-        const w = lerp(DOTS_W, FULL_W, open);
-        const h = lerp(DOTS_H, fullH, open);
-        qa(svg, '[data-bub]')[0].setAttribute('d', bubble(w, h));
-        qa(svg, '[data-grp]')[0].setAttribute('transform', `translate(${(50 - X - w / 2).toFixed(2)} ${(50 - Y - h / 2).toFixed(2)})`);
-        const out = 1 - smoothstep(0.84, 0.9, p);
-        qa<SVGRectElement>(svg, '[data-w]').forEach((el, k) => {
-          const a = smoothstep(T0 + k * DT, T0 + k * DT + 0.06, p) * out;
-          el.setAttribute('opacity', a.toFixed(3));
-          el.setAttribute('x', (WORDS[k].x - (1 - a) * 2).toFixed(2));
-        });
-        const dotsOn = 1 - smoothstep(0.18, 0.24, p) + smoothstep(0.94, 1, p);
-        qa<SVGCircleElement>(svg, '[data-d]').forEach((d, i) => {
-          const ph = fract(t / 1.1 - i * 0.17);
-          const hop = ph < 0.45 ? Math.sin((ph / 0.45) * Math.PI) : 0;
-          d.setAttribute('cy', (Y + DOTS_H / 2 - hop * 2.2).toFixed(2));
-          d.setAttribute('fill-opacity', (clamp(dotsOn) * (0.4 + 0.6 * hop)).toFixed(3));
-        });
-      }}
-    >
-      {({ color, accent }) => (
-        <g data-grp="">
-          <path data-bub="" d={bubble(DOTS_W, DOTS_H)} fill={accent} fillOpacity={0.14} stroke={color} strokeOpacity={0.28} strokeWidth={1.1} />
-          {WORDS.map((w, k) => (
-            <rect key={k} data-w="" x={w.x} y={w.y} width={w.w} height={PH} rx={PH / 2} fill={k === WORDS.length - 1 ? accent : color} fillOpacity={k === WORDS.length - 1 ? 0.85 : 0.6} opacity={0} />
-          ))}
-          {[0, 1, 2].map((i) => (
-            <circle key={i} data-d="" cx={X + 8 + i * 7} cy={Y + DOTS_H / 2} r={2} fill={color} />
-          ))}
-        </g>
-      )}
-    </SvgLoader>
-  );
-}
+/** A thought bubble with hopping typing dots; the dots slide to the margin and stretch into lines of a reply, then fold back. */
+export const ChatBubble = createCanvasLoader(
+  {
+    draw: ({ ctx, t, w, h, color, accent }) => {
+      const u = w / 100;
+      const cx = w / 2, cy = h / 2 - 2 * u;
+      const p = fract(t / P);
+      const open = easeInOutCubic(smoothstep(0.28, 0.44, p)) * (1 - easeInOutCubic(smoothstep(0.82, 0.97, p)));
+      const bw = lerp(42, 76, open) * u, bh = lerp(24, 48, open) * u;
+      const bx = cx - bw / 2, by = cy - bh / 2;
+      // soft glow, contact shadow, glass bubble
+      glow(ctx, cx, cy, bw * 0.75, accent, 0.16 + 0.06 * open);
+      contact(ctx, cx + 2 * u, by + bh + 4 * u, bw * 0.48, 3.5 * u, 0.4);
+      const glass = (x: number, y: number, ww: number, hh: number, rr: number) => {
+        const g = ctx.createLinearGradient(x, y, x + ww * 0.3, y + hh);
+        g.addColorStop(0, mix(color, accent, 0.25, 0.22));
+        g.addColorStop(1, mix(accent, '#000000', 0.4, 0.3));
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.roundRect(x, y, ww, hh, rr);
+        ctx.fill();
+        // top sheen
+        const s = ctx.createLinearGradient(0, y, 0, y + hh * 0.5);
+        s.addColorStop(0, 'rgba(255,255,255,0.14)');
+        s.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = s;
+        ctx.beginPath();
+        ctx.roundRect(x, y, ww, hh * 0.5, [rr, rr, 0, 0]);
+        ctx.fill();
+        // rim: bright top edge, fading to a faint lower edge
+        const e = ctx.createLinearGradient(0, y, 0, y + hh);
+        e.addColorStop(0, alpha('#ffffff', 0.55));
+        e.addColorStop(0.5, alpha(color, 0.14));
+        e.addColorStop(1, alpha(color, 0.22));
+        ctx.strokeStyle = e;
+        ctx.lineWidth = 1.5 * u;
+        ctx.beginPath();
+        ctx.roundRect(x + 0.75 * u, y + 0.75 * u, ww - 1.5 * u, hh - 1.5 * u, Math.max(0, rr - 0.75 * u));
+        ctx.stroke();
+      };
+      glass(bx, by, bw, bh, Math.min(bh / 2, 12 * u));
+      // thought-tail
+      for (const [ox, oy, r] of [[4.5, 4.2, 2.8], [0.5, 9.2, 1.8]] as const) {
+        sphere(ctx, bx + ox * u + 4 * u * open, by + bh + oy * u, r * u, mix(color, accent, 0.35), { a: 0.75, spec: 0.5 });
+      }
+      // dots -> lines
+      const r = 3.6 * u;
+      const closed = smoothstep(0, 0.05, p) * (1 - smoothstep(0.22, 0.3, p));
+      const left = bx + 10 * u;
+      const maxW = bw - 20 * u;
+      for (let i = 0; i < 3; i++) {
+        const ph = fract((p * P) / 0.78 - i * 0.16);
+        const hop = ph < 0.5 ? Math.sin((ph / 0.5) * Math.PI) : 0;
+        const x = lerp(cx + (i - 1) * 10 * u, left + r, open);
+        const y = lerp(cy, cy + (i - 1) * 12 * u, open) - hop * closed * 3.4 * u;
+        const grow =
+          easeInOutCubic(smoothstep(0.42 + i * 0.07, 0.6 + i * 0.07, p)) * (1 - easeInOutCubic(smoothstep(0.76 + (2 - i) * 0.02, 0.86 + (2 - i) * 0.02, p)));
+        const len = 2 * r + grow * Math.max(0, maxW * LINES[i] - 2 * r);
+        const live = Math.sin(Math.PI * clamp(grow)) ;
+        const a = 0.45 + 0.55 * Math.max(hop * closed, open);
+        slab(ctx, x - r, y - r, len, 2 * r, r, color, { a: a * 0.95, spec: 0.35, light: 0.3, dark: 0.3 });
+        if (live > 0.02) {
+          const tx = x - r + len - r;
+          glow(ctx, tx, y, 8 * u, accent, 0.55 * live);
+          sphere(ctx, tx, y, r, mix(color, accent, 0.9), { a: live, spec: 0.6 });
+        }
+        if (hop * closed > 0.05) glow(ctx, x, y, 7 * u, accent, 0.35 * hop * closed);
+      }
+    },
+  },
+  'ChatBubble',
+);
 
 export const chatBubbleMeta: LoaderMeta = {
   id: 'chat-bubble',
   name: 'Chat Bubble',
   category: 'text-typing',
-  renderer: 'svg',
+  renderer: 'canvas',
   dimension: '2d',
-  description: 'Typing dots open into a chat bubble that grows as words stream in.',
+  description: 'Typing dots in a thought bubble stretch into lines of a reply, then fold back.',
   tags: ['chat', 'message', 'bubble', 'streaming', 'typing'],
   component: ChatBubble,
 };

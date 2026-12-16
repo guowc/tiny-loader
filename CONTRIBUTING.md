@@ -1,7 +1,7 @@
 # Contributing a loader
 
 Thanks for helping! Every loader is one file. Read `src/lib/*` and the two reference loaders:
-- Canvas: `src/loaders/ai-thinking/NeuralPulse.tsx`
+- Canvas: `src/loaders/ai-thinking/BreathingOrb.tsx`
 - SVG: `src/loaders/rings-progress/GradientArc.tsx`
 
 ## Quality bar (this is the whole point)

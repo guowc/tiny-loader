@@ -17,6 +17,7 @@ export interface LoaderProps {
 }
 
 export type CategoryId =
+  | 'signature'
   | 'ai-thinking'
   | 'orbit-particles'
   | 'waves-voice'
@@ -26,8 +27,7 @@ export type CategoryId =
   | 'grid-matrix'
   | 'lines-paths'
   | 'fluid-organic'
-  | 'rings-progress'
-  | 'generative';
+  | 'rings-progress';
 
 export interface LoaderMeta {
   /** kebab-case, unique */

@@ -1,36 +1,45 @@
 import type { LoaderMeta } from '../../lib';
 import { gradientArcMeta } from './GradientArc';
-import { dualArcsMeta } from './DualArcs';
 import { segmentCometMeta } from './SegmentComet';
 import { conicCometMeta } from './ConicComet';
-import { gyroRingsMeta } from './GyroRings';
-import { dottedGapRingMeta } from './DottedGapRing';
-import { orbitTrailRingMeta } from './OrbitTrailRing';
 import { elasticBarMeta } from './ElasticBar';
-import { fillUnwindMeta } from './FillUnwind';
-import { pieSweepMeta } from './PieSweep';
-import { helixRingMeta } from './HelixRing';
+import { activityRingMeta } from './ActivityRing';
+import { triArcMergeMeta } from './TriArcMerge';
+import { chaseDotsMeta } from './ChaseDots';
+import { liquidDonutMeta } from './LiquidDonut';
+import { ratchetArcMeta } from './RatchetArc';
+import { clockHandsMeta } from './ClockHands';
+import { hopRingMeta } from './HopRing';
+import { squircleTraceMeta } from './SquircleTrace';
+import { pendulumArcMeta } from './PendulumArc';
+import { mirrorArcMeta } from './MirrorArc';
 export * from './GradientArc';
-export * from './DualArcs';
 export * from './SegmentComet';
 export * from './ConicComet';
-export * from './GyroRings';
-export * from './DottedGapRing';
-export * from './OrbitTrailRing';
 export * from './ElasticBar';
-export * from './FillUnwind';
-export * from './PieSweep';
-export * from './HelixRing';
+export * from './ActivityRing';
+export * from './TriArcMerge';
+export * from './ChaseDots';
+export * from './LiquidDonut';
+export * from './RatchetArc';
+export * from './ClockHands';
+export * from './HopRing';
+export * from './SquircleTrace';
+export * from './PendulumArc';
+export * from './MirrorArc';
 export const ringsProgress: LoaderMeta[] = [
   gradientArcMeta,
-  dualArcsMeta,
   segmentCometMeta,
+  triArcMergeMeta,
+  activityRingMeta,
+  hopRingMeta,
   conicCometMeta,
-  gyroRingsMeta,
-  dottedGapRingMeta,
-  orbitTrailRingMeta,
+  liquidDonutMeta,
+  chaseDotsMeta,
+  ratchetArcMeta,
+  squircleTraceMeta,
+  pendulumArcMeta,
+  mirrorArcMeta,
+  clockHandsMeta,
   elasticBarMeta,
-  fillUnwindMeta,
-  pieSweepMeta,
-  helixRingMeta,
 ];

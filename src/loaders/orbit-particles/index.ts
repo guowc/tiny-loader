@@ -1,34 +1,43 @@
 import type { LoaderMeta } from '../../lib';
 import { atomOrbitMeta } from './AtomOrbit';
-import { cometChaseMeta } from './CometChase';
-import { vortexFunnelMeta } from './VortexFunnel';
-import { binaryStarsMeta } from './BinaryStars';
-import { swarmRingMeta } from './SwarmRing';
-import { keplerOrbitsMeta } from './KeplerOrbits';
-import { fireflySwarmMeta } from './FireflySwarm';
-import { spirographTrailMeta } from './SpirographTrail';
-import { clockworkRingsMeta } from './ClockworkRings';
-import { galaxyStreamMeta } from './GalaxyStream';
+import { bowlMarblesMeta } from './BowlMarbles';
+import { cometTrioMeta } from './CometTrio';
+import { binaryWaltzMeta } from './BinaryWaltz';
+import { glassSwapMeta } from './GlassSwap';
+import { tidalMoonMeta } from './TidalMoon';
+import { squircleKnobMeta } from './SquircleKnob';
+import { pedestalTrioMeta } from './PedestalTrio';
+import { quantumLeapMeta } from './QuantumLeap';
+import { moonEclipseMeta } from './MoonEclipse';
+import { marbleLoopMeta } from './MarbleLoop';
+import { carouselHopMeta } from './CarouselHop';
+import { ringedPlanetMeta } from './RingedPlanet';
 export * from './AtomOrbit';
-export * from './CometChase';
-export * from './VortexFunnel';
-export * from './BinaryStars';
-export * from './SwarmRing';
-export * from './KeplerOrbits';
-export * from './FireflySwarm';
-export * from './SpirographTrail';
-export * from './ClockworkRings';
-export * from './GalaxyStream';
+export * from './BowlMarbles';
+export * from './CometTrio';
+export * from './BinaryWaltz';
+export * from './GlassSwap';
+export * from './TidalMoon';
+export * from './SquircleKnob';
+export * from './PedestalTrio';
+export * from './QuantumLeap';
+export * from './MoonEclipse';
+export * from './MarbleLoop';
+export * from './CarouselHop';
+export * from './RingedPlanet';
 
 export const orbitParticles: LoaderMeta[] = [
   atomOrbitMeta,
-  cometChaseMeta,
-  vortexFunnelMeta,
-  binaryStarsMeta,
-  swarmRingMeta,
-  keplerOrbitsMeta,
-  fireflySwarmMeta,
-  spirographTrailMeta,
-  clockworkRingsMeta,
-  galaxyStreamMeta,
+  bowlMarblesMeta,
+  cometTrioMeta,
+  binaryWaltzMeta,
+  glassSwapMeta,
+  tidalMoonMeta,
+  squircleKnobMeta,
+  pedestalTrioMeta,
+  quantumLeapMeta,
+  moonEclipseMeta,
+  marbleLoopMeta,
+  carouselHopMeta,
+  ringedPlanetMeta,
 ];
