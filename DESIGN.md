@@ -31,3 +31,27 @@ The owner reviewed all 113 loaders. Verdict on most: **"太细碎、不够精致
 - Verify with `node scripts/sheet.mjs <cat> --size=120 --times=0,120,240,360,480,600` (frames 120 ms apart → judge smoothness by comparing consecutive frames) and once with `--size=32`. LOOK at every PNG. Errors must be empty.
 - Also view the golden references side by side for calibration: `node scripts/sheet.mjs waves-voice,grid-matrix --size=120`.
 - Rules from AUTHORING.md still apply (file contract, folders you may edit, typecheck command, no git/npm install).
+
+---
+# v3 addendum (owner review 2026-12-16): 「整体的质感不够强 细节再优化下；不要偏科研、结构线条非常复杂的」
+
+## Kill: science/diagram look
+No fractals, plotted curves, math constructions, wireframe diagrams, network graphs, contour maps, oscilloscope traces, orbital mechanics diagrams, thin construction lines, guide rings/tracks drawn as hairlines. A loader should look like a **polished product UI object** (Apple / Linear / Arc / Raycast / Claude / ChatGPT feel), not a figure from a paper. The `generative` category is removed entirely.
+(Goldens stay as they are even if wireframe-ish — the owner liked them.)
+
+## Material recipe (质感) — apply to EVERY non-golden loader
+Flat single-colour shapes look cheap. Each hero shape gets a real material, built in layers (keep element count low — material ≠ more parts):
+1. **Body gradient**: never a flat fill. Linear/radial gradient from a lighter tint (top-left, light source) to a deeper shade (bottom-right) of the colour/accent. Spheres: radial gradient offset toward the light.
+2. **Specular highlight**: a soft white highlight (opacity 0.35–0.7) on the lit side — small ellipse or a thin bright inner arc along the top edge. Glossy, not chalky.
+3. **Rim / edge light**: a 1–1.5 unit lighter inner stroke on the lit edge or a subtle darker edge on the shadow side, so the shape has a crisp silhouette.
+4. **Contact shadow / depth**: a soft blurred shadow under objects that sit or bounce (ellipse, opacity 0.2–0.35), or an inner shadow for wells/tracks.
+5. **Glow**: soft accent bloom only behind the active/moving part, pulsing with the beat (keep from v2).
+6. **Tracks are solid, not hairlines**: a background track/groove is a thick low-contrast filled band (opacity 0.10–0.18) with slight inner shading, never a 1px line.
+7. Gradient strokes on arcs/ribbons (head bright → tail transparent), round caps.
+SVG: use `<defs>` gradients/filters with ids made unique per instance (React `useId()`); canvas: createLinearGradient/createRadialGradient, `ctx.filter='blur()'` or shadowBlur for glow/shadow. Must still read at 32px and stay ≥ 55 fps cheap (no per-pixel loops).
+
+## Detail polish checklist
+- Proportions centred, optically balanced, fills 60–80%.
+- Motion: check consecutive 120 ms frames — no jumps, no seam at loop point; anticipation + overshoot on key moves; secondary motion (squash, settle, glow ease) on the signature moment.
+- Colour: use only `color` + `accent` props and their tints (mix with white/black); harmonious, no muddy greys.
+- Anti-aliasing crisp; no clipped glows at the box edge (keep glow inside with padding).
