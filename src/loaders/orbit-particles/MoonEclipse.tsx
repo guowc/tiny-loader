@@ -1,5 +1,5 @@
 import { createCanvasLoader, alpha, mix, TAU, type LoaderMeta } from '../../lib';
-import { disc, glow } from './_utils';
+import { disc, glow, sphere } from './_utils';
 
 const P = 3.2;
 const FLAT = 0.3; // orbit seen nearly edge-on
@@ -22,8 +22,12 @@ export const MoonEclipse = createCanvasLoader<undefined>(
       const dd = Math.hypot(mx - cx, my - cy);
       const cover = Z > 0 ? Math.max(0, Math.min(1, (sr + mr - dd) / (2 * mr))) : 0;
 
-      ctx.strokeStyle = alpha(color, 0.09);
-      ctx.lineWidth = w * 0.012;
+      // soft solid lane instead of a hairline orbit
+      const lane = ctx.createLinearGradient(0, cy - R * FLAT, 0, cy + R * FLAT);
+      lane.addColorStop(0, alpha(color, 0.05));
+      lane.addColorStop(1, alpha(color, 0.14));
+      ctx.strokeStyle = lane;
+      ctx.lineWidth = w * 0.045;
       ctx.beginPath();
       ctx.ellipse(cx, cy, R, R * FLAT, 0, 0, TAU);
       ctx.stroke();
@@ -39,7 +43,10 @@ export const MoonEclipse = createCanvasLoader<undefined>(
         ctx.globalCompositeOperation = 'destination-out';
         disc(ctx, mx, my, mr, '#000');
         ctx.restore();
-        disc(ctx, mx, my, mr, alpha(color, 0.16));
+        const dg = ctx.createRadialGradient(mx - mr * 0.3, my - mr * 0.35, 0, mx, my, mr);
+        dg.addColorStop(0, alpha(color, 0.26));
+        dg.addColorStop(1, alpha(color, 0.1));
+        disc(ctx, mx, my, mr, dg);
         // lit region: limb half facing the sun + terminator half-ellipse
         ctx.beginPath();
         for (let i = 0; i <= 24; i++) {
@@ -52,8 +59,18 @@ export const MoonEclipse = createCanvasLoader<undefined>(
           ctx.lineTo(mx + (ax * k + px * Math.sin(ps)) * mr, my + (ay * k + py * Math.sin(ps)) * mr);
         }
         ctx.closePath();
-        ctx.fillStyle = mix(color, '#ffffff', 0.55);
+        const lg = ctx.createLinearGradient(mx + ax * mr, my + ay * mr, mx - ax * mr, my - ay * mr);
+        lg.addColorStop(0, mix(color, '#ffffff', 0.75));
+        lg.addColorStop(1, mix(color, accent, 0.25));
+        ctx.fillStyle = lg;
         ctx.fill();
+        // rim light along the limb facing the sun
+        ctx.strokeStyle = alpha('#ffffff', 0.45 * Math.max(0, 0.3 + 0.7 * (1 + cosPhi) / 2));
+        ctx.lineWidth = Math.max(0.6, mr * 0.12);
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(mx, my, mr * 0.9, al - 0.9, al + 0.9);
+        ctx.stroke();
       };
 
       if (Z < 0) drawMoon();
@@ -64,10 +81,7 @@ export const MoonEclipse = createCanvasLoader<undefined>(
       ctx.beginPath();
       ctx.arc(cx, cy, sr * 1.08, 0, TAU);
       ctx.stroke();
-      const g = ctx.createRadialGradient(cx - sr * 0.3, cy - sr * 0.3, 0, cx, cy, sr);
-      g.addColorStop(0, mix(accent, '#ffffff', 0.6));
-      g.addColorStop(1, accent);
-      disc(ctx, cx, cy, sr, g);
+      sphere(ctx, cx, cy, sr, accent, { light: 0.75, deep: 0.3 });
       if (Z >= 0) drawMoon();
     },
   },

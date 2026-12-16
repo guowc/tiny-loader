@@ -1,4 +1,4 @@
-import { noise2, TAU } from '../../lib';
+import { noise2, mix, TAU } from '../../lib';
 
 /** SVG "goo" filter: blur then sharpen alpha so nearby shapes melt together. Units are viewBox units. */
 export function GooFilter({ id, blur = 3.5, sharp = 18, shift = -7 }: { id: string; blur?: number; sharp?: number; shift?: number }) {
@@ -31,8 +31,96 @@ export function loopNoise(seed: number, t: number, period: number, r = 1.2) {
 }
 
 /**
- * Goo + glow in one filter: blur → sharpen alpha (shapes melt together, crisp edge), then a soft
- * accent-tinted halo of the merged shape is laid underneath. Units are viewBox units.
+ * Liquid material layers, appended after a filter has produced `src` (the shape, coloured) .
+ * Adds: inner shade on the far (bottom-right) edge, a crisp rim light on the lit (top-left) edge,
+ * a true specular highlight from a blurred-alpha bump map, and an accent halo underneath.
+ */
+function MaterialLayers({
+  src,
+  glow,
+  glowColor,
+  glowOpacity,
+  spec,
+  bump,
+  rim,
+  shade,
+  core,
+  coreColor,
+}: {
+  src: string;
+  core: number;
+  coreColor: string;
+  glow: number;
+  glowColor: string;
+  glowOpacity: number;
+  spec: number;
+  bump: number;
+  rim: number;
+  shade: number;
+}) {
+  return (
+    <>
+      {/* bump map → specular */}
+      <feGaussianBlur in={src} stdDeviation={bump} result="bm" />
+      <feSpecularLighting in="bm" surfaceScale={bump * 2.2} specularConstant={spec} specularExponent="28" lightingColor="#ffffff" result="sp">
+        <feDistantLight azimuth="225" elevation="48" />
+      </feSpecularLighting>
+      <feComposite in="sp" in2={src} operator="in" result="spc" />
+      {/* inner shade: far edge */}
+      <feOffset in="bm" dx={-bump * 0.9} dy={-bump * 0.9} result="o1" />
+      <feComposite in={src} in2="o1" operator="out" result="c1" />
+      <feGaussianBlur in="c1" stdDeviation={bump * 0.45} result="c1b" />
+      <feFlood floodColor="#05030c" floodOpacity={shade} />
+      <feComposite in2="c1b" operator="in" result="sh0" />
+      <feComposite in="sh0" in2={src} operator="in" result="sh" />
+      {/* rim light: lit edge */}
+      <feOffset in={src} dx="0.9" dy="0.9" result="o2" />
+      <feComposite in={src} in2="o2" operator="out" result="c2" />
+      <feFlood floodColor="#ffffff" floodOpacity={rim} />
+      <feComposite in2="c2" operator="in" result="rm" />
+      {/* inner light: translucent core glowing from within, sunk toward the bottom */}
+      <feOffset in="bm" dx="0" dy={bump * 0.7} result="bo" />
+      <feComponentTransfer in="bo" result="core0">
+        <feFuncA type="linear" slope="3" intercept="-1.95" />
+      </feComponentTransfer>
+      <feGaussianBlur in="core0" stdDeviation={bump * 0.8} result="core1" />
+      <feFlood floodColor={coreColor} floodOpacity={core} />
+      <feComposite in2="core1" operator="in" result="core2" />
+      <feComposite in="core2" in2={src} operator="in" result="cr" />
+      {/* halo */}
+      <feGaussianBlur in={src} stdDeviation={glow} result="gb" />
+      <feFlood floodColor={glowColor} floodOpacity={glowOpacity} />
+      <feComposite in2="gb" operator="in" result="halo" />
+      <feMerge>
+        <feMergeNode in="halo" />
+        <feMergeNode in={src} />
+        <feMergeNode in="cr" />
+        <feMergeNode in="sh" />
+        <feMergeNode in="rm" />
+        <feMergeNode in="spc" />
+      </feMerge>
+    </>
+  );
+}
+
+export interface MaterialOpts {
+  glow?: number;
+  glowColor: string;
+  glowOpacity?: number;
+  /** specular strength (0 = off) */
+  spec?: number;
+  /** bump softness in viewBox units — bigger = rounder, softer highlight */
+  bump?: number;
+  rim?: number;
+  shade?: number;
+  /** inner-light strength (translucency) */
+  core?: number;
+  coreColor?: string;
+}
+
+/**
+ * Goo + glossy liquid material in one filter: blur → sharpen alpha (shapes melt together, crisp edge),
+ * then specular highlight, rim light, inner shade and an accent halo. Units are viewBox units.
  */
 export function GooGlowFilter({
   id,
@@ -41,43 +129,63 @@ export function GooGlowFilter({
   shift = -8,
   glow = 4,
   glowColor,
-  glowOpacity = 0.55,
-}: {
-  id: string;
-  blur?: number;
-  sharp?: number;
-  shift?: number;
-  glow?: number;
-  glowColor: string;
-  glowOpacity?: number;
-}) {
+  glowOpacity = 0.5,
+  spec = 1.1,
+  bump = 2.6,
+  rim = 0.5,
+  shade = 0.35,
+  core = 0.35,
+  coreColor = '#ffffff',
+}: { id: string; blur?: number; sharp?: number; shift?: number } & MaterialOpts) {
   return (
     <filter id={id} x="-20" y="-20" width="140" height="140" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
       <feGaussianBlur in="SourceGraphic" stdDeviation={blur} result="b" />
-      <feColorMatrix in="b" mode="matrix" values={`1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 ${sharp} ${shift}`} result="goo" />
-      <feGaussianBlur in="goo" stdDeviation={glow} result="gb" />
-      <feFlood floodColor={glowColor} floodOpacity={glowOpacity} result="fl" />
-      <feComposite in="fl" in2="gb" operator="in" result="halo" />
-      <feMerge>
-        <feMergeNode in="halo" />
-        <feMergeNode in="goo" />
-      </feMerge>
+      <feColorMatrix in="b" mode="matrix" values={`1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 ${sharp} ${shift}`} result="goo0" />
+      <feComposite in="SourceGraphic" in2="goo0" operator="atop" result="goo" />
+      <MaterialLayers src="goo" glow={glow} glowColor={glowColor} glowOpacity={glowOpacity} spec={spec} bump={bump} rim={rim} shade={shade} core={core} coreColor={coreColor} />
     </filter>
   );
 }
 
-/** Soft halo only (for non-goo shapes): blurred, accent-tinted copy under the source. */
-export function GlowFilter({ id, glow = 4, glowColor, glowOpacity = 0.5 }: { id: string; glow?: number; glowColor: string; glowOpacity?: number }) {
+/** Glossy material for non-goo shapes (apply on an untransformed group so the light stays top-left). */
+export function GlowFilter({
+  id,
+  glow = 4,
+  glowColor,
+  glowOpacity = 0.5,
+  spec = 1.1,
+  bump = 2.6,
+  rim = 0.5,
+  shade = 0.35,
+  core = 0.3,
+  coreColor = '#ffffff',
+}: { id: string } & MaterialOpts) {
   return (
     <filter id={id} x="-20" y="-20" width="140" height="140" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
-      <feGaussianBlur in="SourceAlpha" stdDeviation={glow} result="gb" />
-      <feFlood floodColor={glowColor} floodOpacity={glowOpacity} result="fl" />
-      <feComposite in="fl" in2="gb" operator="in" result="halo" />
-      <feMerge>
-        <feMergeNode in="halo" />
-        <feMergeNode in="SourceGraphic" />
-      </feMerge>
+      <feOffset in="SourceGraphic" dx="0" dy="0" result="s0" />
+      <MaterialLayers src="s0" glow={glow} glowColor={glowColor} glowOpacity={glowOpacity} spec={spec} bump={bump} rim={rim} shade={shade} core={core} coreColor={coreColor} />
     </filter>
+  );
+}
+
+/** Soft contact shadow ellipse filter (blurred). */
+export function ShadowBlur({ id, blur = 2 }: { id: string; blur?: number }) {
+  return (
+    <filter id={id} x="-20" y="-20" width="140" height="140" filterUnits="userSpaceOnUse">
+      <feGaussianBlur stdDeviation={blur} />
+    </filter>
+  );
+}
+
+/** Liquid body stops: primary colour at the very lit edge → pale tint of the accent (lit side) → accent → deep shade (far side). */
+export function BodyStops({ color, accent, light = 0.42, dark = 0.42 }: { color: string; accent: string; light?: number; dark?: number }) {
+  return (
+    <>
+      <stop offset="0" stopColor={color} />
+      <stop offset="0.16" stopColor={mix(accent, '#ffffff', light)} />
+      <stop offset="0.5" stopColor={accent} />
+      <stop offset="1" stopColor={mix(accent, '#0a0614', dark)} />
+    </>
   );
 }
 

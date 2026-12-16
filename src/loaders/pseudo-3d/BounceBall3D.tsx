@@ -1,5 +1,5 @@
 import { createCanvasLoader, alpha, clamp, fract, smoothstep, TAU, type LoaderMeta } from '../../lib';
-import { ball, glow } from './_solid';
+import { ball, glow, reflect, shadow } from './_solid';
 
 const PERIOD = 1.05;
 
@@ -30,24 +30,20 @@ export const BounceBall3D = createCanvasLoader(
       ctx.stroke();
       // shadow: tighter and darker as the ball nears the floor
       const near = 1 - hgt;
-      glow(ctx, cx, floor, r * (1.9 - 0.8 * near), accent, 0.15 + 0.4 * near, 1, 0.22);
-      ctx.fillStyle = alpha('#000', 0.25 + 0.35 * near);
-      ctx.beginPath();
-      ctx.ellipse(cx, floor, r * (0.6 + 0.55 * near) * sx, r * 0.16 * (0.6 + 0.4 * near), 0, 0, TAU);
-      ctx.fill();
+      glow(ctx, cx, floor, r * (1.9 - 0.8 * near), accent, 0.12 + 0.3 * near, 1, 0.22);
+      shadow(ctx, cx, floor, r * (0.75 + 0.6 * near) * sx, r * 0.2 * (0.6 + 0.4 * near), 0.3 + 0.35 * near);
       // accent halo behind the ball, brightest at impact
       glow(ctx, cx, cy, r * 2, accent, 0.18 + 0.5 * clamp(sq * 3));
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(sx, sy);
-      ball(ctx, 0, 0, r, color);
-      // accent rim light from below
-      ctx.strokeStyle = alpha(accent, 0.8);
-      ctx.lineWidth = r * 0.16;
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.94, Math.PI * 0.15, Math.PI * 0.85);
-      ctx.stroke();
-      ctx.restore();
+      const paint = (c: CanvasRenderingContext2D) => {
+        c.save();
+        c.translate(cx, cy);
+        c.scale(sx, sy);
+        ball(c, 0, 0, r, color, 1, accent);
+        c.restore();
+      };
+      // glossy floor: the ball's mirror image fades in as it comes down
+      reflect(ctx, w, floor, 0.12 + 0.2 * near, paint, 0.2);
+      paint(ctx);
     },
   },
   'BounceBall3D',

@@ -6,12 +6,12 @@ import { gridSnakeMeta } from './GridSnake';
 import { gridDiagonalWaveMeta } from './GridDiagonalWave';
 import { isoTileCascadeMeta } from './IsoTileCascade';
 import { slidingPuzzleMeta } from './SlidingPuzzle';
-import { gridDotSwellMeta } from './GridDotSwell';
+import { gridKeypadMeta } from './GridKeypad';
 import { gridTileFlipMeta } from './GridTileFlip';
 import { gridGatherMeta } from './GridGather';
 import { gridDominoWaveMeta } from './GridDominoWave';
 import { gridBlockDropMeta } from './GridBlockDrop';
-import { gridQuarterTurnMeta } from './GridQuarterTurn';
+import { gridPixelMorphMeta } from './GridPixelMorph';
 export * from './GridRipple';
 export * from './LifeGlider';
 export * from './ScanMatrix';
@@ -19,12 +19,12 @@ export * from './GridSnake';
 export * from './GridDiagonalWave';
 export * from './IsoTileCascade';
 export * from './SlidingPuzzle';
-export * from './GridDotSwell';
+export * from './GridKeypad';
 export * from './GridTileFlip';
 export * from './GridGather';
 export * from './GridDominoWave';
 export * from './GridBlockDrop';
-export * from './GridQuarterTurn';
+export * from './GridPixelMorph';
 
 export const gridMatrix: LoaderMeta[] = [
   gridRippleMeta,
@@ -34,10 +34,10 @@ export const gridMatrix: LoaderMeta[] = [
   gridDiagonalWaveMeta,
   isoTileCascadeMeta,
   slidingPuzzleMeta,
-  gridDotSwellMeta,
+  gridKeypadMeta,
   gridTileFlipMeta,
   gridGatherMeta,
   gridDominoWaveMeta,
   gridBlockDropMeta,
-  gridQuarterTurnMeta,
+  gridPixelMorphMeta,
 ];

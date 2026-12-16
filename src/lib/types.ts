@@ -27,8 +27,7 @@ export type CategoryId =
   | 'grid-matrix'
   | 'lines-paths'
   | 'fluid-organic'
-  | 'rings-progress'
-  | 'generative';
+  | 'rings-progress';
 
 export interface LoaderMeta {
   /** kebab-case, unique */

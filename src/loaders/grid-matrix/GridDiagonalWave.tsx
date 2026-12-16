@@ -1,4 +1,4 @@
-import { SvgLoader, useUid, fract, lerp, clamp, easeInOutCubic, type LoaderMeta, type LoaderProps } from '../../lib';
+import { SvgLoader, useUid, mix, fract, lerp, clamp, easeInOutCubic, type LoaderMeta, type LoaderProps } from '../../lib';
 import { backOut } from './_utils';
 
 const PERIOD = 1.6;
@@ -29,16 +29,20 @@ export function GridDiagonalWave(props: LoaderProps) {
           const vc = clamp(v);
           const s = lerp(10, CELL, v);
           const cx = ORIGIN + i * (CELL + GAP) + CELL / 2, cy = ORIGIN + j * (CELL + GAP) + CELL / 2;
-          const acc = r.nextSibling as SVGRectElement;
-          for (const el of [r, acc]) {
+          const g = r.parentNode as SVGGElement;
+          const [sh, body, acc, shade, gloss] = Array.from(g.children) as SVGRectElement[];
+          const rx = lerp(s / 2, 5.5, vc);
+          for (const el of [sh, body, acc, shade, gloss]) {
             el.setAttribute('x', (cx - s / 2).toFixed(2));
-            el.setAttribute('y', (cy - s / 2).toFixed(2));
+            el.setAttribute('y', (cy - s / 2 + (el === sh ? 1.2 + 1.6 * vc : 0)).toFixed(2));
             el.setAttribute('width', s.toFixed(2));
             el.setAttribute('height', s.toFixed(2));
-            el.setAttribute('rx', lerp(s / 2, 5.5, vc).toFixed(2));
+            el.setAttribute('rx', rx.toFixed(2));
           }
-          r.setAttribute('opacity', (0.32 + 0.68 * vc).toFixed(3));
-          acc.setAttribute('opacity', (vc * vc * 0.95).toFixed(3));
+          sh.setAttribute('opacity', (0.12 + 0.2 * vc).toFixed(3));
+          body.setAttribute('opacity', (0.42 + 0.58 * vc).toFixed(3));
+          acc.setAttribute('opacity', (vc * vc).toFixed(3));
+          gloss.setAttribute('opacity', (0.45 + 0.55 * vc).toFixed(3));
           glows[k].setAttribute('opacity', (vc * 0.9).toFixed(3));
         });
       }}
@@ -50,14 +54,33 @@ export function GridDiagonalWave(props: LoaderProps) {
               <stop offset="0" stopColor={accent} stopOpacity={0.5} />
               <stop offset="1" stopColor={accent} stopOpacity={0} />
             </radialGradient>
+            <linearGradient id={`${gid}b`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#fff" stopOpacity={0.28} />
+              <stop offset="0.5" stopColor="#000" stopOpacity={0.04} />
+              <stop offset="1" stopColor="#000" stopOpacity={0.38} />
+            </linearGradient>
+            <linearGradient id={`${gid}a`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor={mix(accent, '#ffffff', 0.4)} />
+              <stop offset="0.55" stopColor={accent} />
+              <stop offset="1" stopColor={mix(accent, '#000000', 0.35)} />
+            </linearGradient>
+            <linearGradient id={`${gid}g`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#fff" stopOpacity={0.55} />
+              <stop offset="0.12" stopColor="#fff" stopOpacity={0.3} />
+              <stop offset="0.5" stopColor="#fff" stopOpacity={0} />
+              <stop offset="1" stopColor="#000" stopOpacity={0.15} />
+            </linearGradient>
           </defs>
           {cells.map(([i, j], k) => (
             <circle key={k} data-gl="" cx={ORIGIN + i * (CELL + GAP) + CELL / 2} cy={ORIGIN + j * (CELL + GAP) + CELL / 2} r={CELL * 0.95} fill={`url(#${gid})`} opacity={0} />
           ))}
           {cells.map(([i, j], k) => (
             <g key={k}>
+              <rect fill="#000" opacity={0} />
               <rect data-c="" x={ORIGIN + i * (CELL + GAP)} y={ORIGIN + j * (CELL + GAP)} width={CELL} height={CELL} fill={color} />
-              <rect fill={accent} opacity={0} />
+              <rect fill={`url(#${gid}a)`} opacity={0} />
+              <rect fill={`url(#${gid}b)`} />
+              <rect fill={`url(#${gid}g)`} opacity={0} />
             </g>
           ))}
         </>

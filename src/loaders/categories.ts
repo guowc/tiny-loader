@@ -12,5 +12,4 @@ export const CATEGORIES: { id: CategoryId; name: string; zh: string; blurb: stri
   { id: 'lines-paths', name: 'Lines & Paths', zh: '线条路径', blurb: 'Stroke drawing, curves and traced paths.' },
   { id: 'fluid-organic', name: 'Fluid & Organic', zh: '流体有机', blurb: 'Blobs, metaballs, smoke and living forms.' },
   { id: 'rings-progress', name: 'Rings & Spinners', zh: '环形旋转', blurb: 'Refined takes on the classic spinner.' },
-  { id: 'generative', name: 'Generative', zh: '生成艺术', blurb: 'Fractals, flow fields and algorithmic art.' },
 ];

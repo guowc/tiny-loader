@@ -1,4 +1,4 @@
-import { SvgLoader, useUid, clamp, rng, type LoaderMeta, type LoaderProps } from '../../lib';
+import { SvgLoader, useUid, mix, clamp, rng, type LoaderMeta, type LoaderProps } from '../../lib';
 import { backOut } from './_utils';
 
 const N = 3;
@@ -39,6 +39,9 @@ const PLAN: Frame[] = (() => {
   });
 })();
 
+/** Tile tone: an ordered ramp from bright to dim so the shuffle reads; opaque so the shading layers sit on a solid body. */
+const toneA = (k: number) => 0.38 + (0.62 * (N * N - 2 - k)) / (N * N - 2);
+
 const xy = (c: number) => [ORIGIN + (c % N) * STEP, ORIGIN + Math.floor(c / N) * STEP];
 
 /** A 3×3 sliding puzzle shuffles itself tile by tile, then unshuffles back to order. */
@@ -69,7 +72,8 @@ export function SlidingPuzzle(props: LoaderProps) {
             gl.setAttribute('cy', y.toFixed(2));
             gl.setAttribute('opacity', (0.35 + 0.65 * hl).toFixed(3));
           }
-          (g.lastChild as SVGRectElement).setAttribute('fill-opacity', (hl * 0.92).toFixed(3));
+          (g.querySelector('[data-acc]') as SVGRectElement).setAttribute('fill-opacity', (hl * 0.95).toFixed(3));
+          (g.firstChild as SVGRectElement).setAttribute('transform', `translate(0 ${(1.6 + 2.2 * hl).toFixed(2)})`);
         });
       }}
     >
@@ -80,15 +84,39 @@ export function SlidingPuzzle(props: LoaderProps) {
               <stop offset="0" stopColor={accent} stopOpacity={0.55} />
               <stop offset="1" stopColor={accent} stopOpacity={0} />
             </radialGradient>
+            <linearGradient id={`${gid}s`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#fff" stopOpacity={0.26} />
+              <stop offset="0.5" stopColor="#000" stopOpacity={0.04} />
+              <stop offset="1" stopColor="#000" stopOpacity={0.36} />
+            </linearGradient>
+            <linearGradient id={`${gid}g`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#fff" stopOpacity={0.6} />
+              <stop offset="0.1" stopColor="#fff" stopOpacity={0.28} />
+              <stop offset="0.48" stopColor="#fff" stopOpacity={0} />
+            </linearGradient>
+            <linearGradient id={`${gid}a`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor={mix(accent, '#ffffff', 0.4)} />
+              <stop offset="0.55" stopColor={accent} />
+              <stop offset="1" stopColor={mix(accent, '#000000', 0.35)} />
+            </linearGradient>
+            <linearGradient id={`${gid}w`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#000" stopOpacity={0.35} />
+              <stop offset="0.25" stopColor="#000" stopOpacity={0} />
+            </linearGradient>
           </defs>
           <circle data-glow="" r="24" fill={`url(#${gid})`} opacity={0} />
-          <rect x={ORIGIN - STEP / 2 - 1} y={ORIGIN - STEP / 2 - 1} width={STEP * N + 2} height={STEP * N + 2} rx="9" fill="none" stroke={color} strokeOpacity={0.2} strokeWidth="2.2" />
+          <rect x={ORIGIN - STEP / 2 - 1.5} y={ORIGIN - STEP / 2 - 1.5} width={STEP * N + 3} height={STEP * N + 3} rx="9" fill={color} fillOpacity={0.1} />
+          <rect x={ORIGIN - STEP / 2 - 1.5} y={ORIGIN - STEP / 2 - 1.5} width={STEP * N + 3} height={STEP * N + 3} rx="9" fill={`url(#${gid}w)`} />
           {Array.from({ length: N * N - 1 }, (_, k) => {
             const [x, y] = xy(k);
             return (
               <g key={k} data-t="" transform={`translate(${x} ${y})`}>
-                <rect x={-TILE / 2} y={-TILE / 2} width={TILE} height={TILE} rx="5" fill={color} fillOpacity={0.2 + (0.6 * (N * N - 2 - k)) / (N * N - 2)} />
-                <rect x={-TILE / 2} y={-TILE / 2} width={TILE} height={TILE} rx="5" fill={accent} fillOpacity={0} />
+                <rect x={-TILE / 2 + 1} y={-TILE / 2} width={TILE - 2} height={TILE} rx="5" fill="#000" fillOpacity={0.3} />
+                <rect x={-TILE / 2} y={-TILE / 2} width={TILE} height={TILE} rx="5" fill="#101016" />
+                <rect x={-TILE / 2} y={-TILE / 2} width={TILE} height={TILE} rx="5" fill={color} fillOpacity={toneA(k)} />
+                <rect data-acc="" x={-TILE / 2} y={-TILE / 2} width={TILE} height={TILE} rx="5" fill={`url(#${gid}a)`} fillOpacity={0} />
+                <rect x={-TILE / 2} y={-TILE / 2} width={TILE} height={TILE} rx="5" fill={`url(#${gid}s)`} />
+                <rect x={-TILE / 2} y={-TILE / 2} width={TILE} height={TILE} rx="5" fill={`url(#${gid}g)`} />
               </g>
             );
           })}

@@ -1,5 +1,5 @@
 import { createCanvasLoader, clamp, mix, type LoaderMeta, type Vec3 } from '../../lib';
-import { box, drawFaces, glow, rotAxis, spring, type Face } from './_solid';
+import { box, drawFaces, glow, reflect, rotAxis, shadow, spring, type Face } from './_solid';
 import { rotXYZ } from './_utils';
 
 const STEP = 0.62;
@@ -41,7 +41,7 @@ export const CubeTwist = createCanvasLoader(
       const e = spring(clamp(f / 0.7), 6, 2.3);
       const mv = SEQ[n % SEQ.length];
       cubes = cubes.map((c) => turn(c, mv, e, false));
-      const cx = w / 2, cy = w * 0.5, R = w * 0.27;
+      const cx = w / 2, cy = w * 0.47, R = w * 0.255;
       const view = (p: Vec3) => rotXYZ(p, 0.58, 0.72 + 0.12 * Math.sin(t * 0.7));
       const body = mix('#000', color, 0.3);
       const list = cubes.map((c) => {
@@ -64,9 +64,15 @@ export const CubeTwist = createCanvasLoader(
         return { z: view(c.p)[2], faces };
       });
       list.sort((a, b) => b.z - a.z);
-      glow(ctx, cx, w * 0.9, R * 1.4, accent, 0.3, 1, 0.18);
+      const floor = w * 0.9;
+      shadow(ctx, cx, floor, R * 1.35, R * 0.18, 0.5);
+      glow(ctx, cx, floor, R * 1.4, accent, 0.25, 1, 0.16);
       glow(ctx, cx, cy, R * 1.6, accent, 0.12 + 0.18 * Math.sin(Math.PI * clamp(f / 0.7)));
-      for (const c of list) drawFaces(ctx, c.faces, cx, cy, R, 4.5, { lw: Math.max(0.8, w * 0.012), edge: '#000', spec: 0.4, amb: 0.42 });
+      const paint = (g: CanvasRenderingContext2D) => {
+        for (const c of list) drawFaces(g, c.faces, cx, cy, R, 4.5, { lw: Math.max(0.8, w * 0.012), edge: '#000', spec: 0.55, amb: 0.42 });
+      };
+      reflect(ctx, w, floor, 0.16, paint, 0.1);
+      paint(ctx);
     },
   },
   'CubeTwist',

@@ -1,5 +1,5 @@
 import { createCanvasLoader, alpha, fract, TAU, type LoaderMeta, type Vec3 } from '../../lib';
-import { drawFaces, glow, rotAxis, type Face } from './_solid';
+import { drawFaces, glow, rotAxis, shadow, type Face } from './_solid';
 import { rotXYZ } from './_utils';
 
 const N = 8;
@@ -36,8 +36,9 @@ export const CrystalGem = createCanvasLoader(
       }
       // soft inner light + floor glow
       glow(ctx, cx, cy + R * 0.25, R * 1.25, accent, 0.28);
-      glow(ctx, cx, w * 0.9, R * 0.85, accent, 0.35 - bob * 1.2, 1, 0.16);
-      drawFaces(ctx, faces, cx, cy, R, 4.2, { edge: color, lw: Math.max(0.6, w * 0.008), spec: 0.6 });
+      shadow(ctx, cx, w * 0.88, R * (0.75 - bob), R * 0.12, 0.45 - bob * 1.5);
+      glow(ctx, cx, w * 0.88, R * 0.85, accent, 0.35 - bob * 1.2, 1, 0.16);
+      drawFaces(ctx, faces, cx, cy, R, 4.2, { edge: color, lw: Math.max(0.6, w * 0.008), spec: 0.85 });
       // signature glint: a four-point star swells and fades on the crown
       const g = Math.max(0, Math.sin(Math.PI * Math.min(1, Math.max(0, (f - 0.18) / 0.32))));
       if (g > 0.01) {

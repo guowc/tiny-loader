@@ -1,5 +1,6 @@
 import { createCanvasLoader, alpha, mix, clamp, easeInOutCubic, type LoaderMeta } from '../../lib';
 import { backOut, glow, hash } from './_utils';
+import { contact, slab } from './_material';
 
 const M = 1.15; // seconds per message
 const SP = 19, BH = 14, L = 17, R = 83;
@@ -31,13 +32,11 @@ export const ChatStack = createCanvasLoader(
         const rr = 7 * u, tip = 2 * u;
         const radii = out ? [rr, rr, tip, rr] : [rr, rr, rr, tip];
         const fresh = j === k ? 1 - clamp((f - 0.5) / 0.5) * 0.6 : 0;
+        contact(ctx, x + bw / 2, 1.2 * u, bw * 0.5, 2.6 * u, 0.32 * fade);
         if (out) {
-          glow(ctx, -bw / 2, -bh / 2, bw * 0.7, accent, (0.2 + 0.25 * fresh) * fade);
-          ctx.fillStyle = mix(accent, '#ffffff', 0.12 * fresh, (0.78 + 0.2 * fresh) * fade);
-        } else ctx.fillStyle = mix(color, accent, 0.12 * fresh, (0.24 + 0.14 * fresh) * fade);
-        ctx.beginPath();
-        ctx.roundRect(x, -bh, bw, bh, radii);
-        ctx.fill();
+          glow(ctx, x + bw / 2, -bh / 2, bw * 0.7, accent, (0.2 + 0.25 * fresh) * fade);
+          slab(ctx, x, -bh, bw, bh, radii, mix(accent, '#ffffff', 0.12 * fresh), { a: (0.85 + 0.15 * fresh) * fade, spec: 0.3, light: 0.3, dark: 0.3 });
+        } else slab(ctx, x, -bh, bw, bh, radii, mix(color, accent, 0.12 * fresh), { a: (0.3 + 0.14 * fresh) * fade, spec: 0.18, light: 0.2, dark: 0.2 });
         // a single text line inside each bubble
         ctx.fillStyle = out ? alpha('#ffffff', 0.55 * fade) : alpha(color, 0.5 * fade);
         const lw = bw - 12 * u;

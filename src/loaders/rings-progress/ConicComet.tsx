@@ -1,54 +1,29 @@
 import { createCanvasLoader, alpha, TAU, type LoaderMeta } from '../../lib';
+import { glow, groove, ringArc, sphere, tint, turn } from './_material';
 
-/** A conic-gradient comet sweeping a ring, with a glowing round head. */
+/** A light-trail comet surges around a groove, led by a glossy glowing bead. */
 export const ConicComet = createCanvasLoader(
   {
-    draw: ({ ctx, t, w, h, color, accent }) => {
-      const cx = w / 2, cy = h / 2, R = w * 0.37, lw = w * 0.09;
+    draw: ({ ctx, t, w, color, accent }) => {
+      const cx = w / 2, cy = w / 2, R = w * 0.35, lw = w * 0.085;
       const u = t / 1.35;
       // the head surges and eases once per lap
-      const a = TAU * u - 0.32 * Math.sin(TAU * u) - Math.PI / 2;
-      const span = TAU * (0.58 + 0.16 * Math.sin(TAU * u - 0.6));
-      ctx.lineWidth = lw;
-      ctx.strokeStyle = alpha(color, 0.1);
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, 0, TAU);
-      ctx.stroke();
-
-      const f = span / TAU;
-      const g = ctx.createConicGradient(a - span, cx, cy);
-      g.addColorStop(0, alpha(accent, 0));
-      g.addColorStop(f * 0.6, alpha(accent, 0.55));
-      g.addColorStop(f * 0.97, color);
-      g.addColorStop(Math.min(1, f + 0.002), alpha(color, 0));
-      g.addColorStop(1, alpha(color, 0));
-      // soft glow copy
-      ctx.save();
-      ctx.filter = `blur(${(lw * 0.45).toFixed(2)}px)`;
-      ctx.globalAlpha = 0.6;
-      ctx.strokeStyle = g;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, a - span, a);
-      ctx.stroke();
-      ctx.restore();
-      ctx.strokeStyle = g;
-      ctx.lineCap = 'butt';
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, a - span, a);
-      ctx.stroke();
-
+      const head = u - (0.32 * Math.sin(TAU * u)) / TAU;
+      const span = 0.58 + 0.16 * Math.sin(TAU * u - 0.6);
+      const surge = 0.5 + 0.5 * Math.cos(TAU * u);
+      groove(ctx, cx, cy, R, lw, color, 0.11);
+      ringArc(ctx, cx, cy, R, lw, turn(head - span), turn(head), {
+        tail: alpha(accent, 0),
+        head: tint(accent, 0.5),
+        stops: [[0, alpha(accent, 0)], [0.55, alpha(accent, 0.5)], [0.92, tint(accent, 0.45)], [1, tint(accent, 0.7)]],
+        glowA: 0.5,
+        glowC: alpha(accent, 0.8),
+        spec: 0.4,
+      });
+      const a = turn(head);
       const hx = cx + Math.cos(a) * R, hy = cy + Math.sin(a) * R;
-      const gr = ctx.createRadialGradient(hx, hy, 0, hx, hy, lw * 2.4);
-      gr.addColorStop(0, alpha(accent, 0.6));
-      gr.addColorStop(1, alpha(accent, 0));
-      ctx.fillStyle = gr;
-      ctx.beginPath();
-      ctx.arc(hx, hy, lw * 2.4, 0, TAU);
-      ctx.fill();
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(hx, hy, lw * 0.5, 0, TAU);
-      ctx.fill();
+      glow(ctx, hx, hy, lw * (1.6 + 0.4 * surge), accent, 0.55 + 0.2 * surge);
+      sphere(ctx, hx, hy, lw * 0.62, tint(accent, 0.7), 0.8);
     },
   },
   'ConicComet',
@@ -60,7 +35,7 @@ export const conicCometMeta: LoaderMeta = {
   category: 'rings-progress',
   renderer: 'canvas',
   dimension: '2d',
-  description: 'A conic-gradient comet surges around the ring, trailing light from a glowing head.',
+  description: 'A light-trail comet surges around a soft groove, led by a glossy glowing bead.',
   tags: ['spinner', 'comet', 'gradient', 'glow'],
   component: ConicComet,
 };

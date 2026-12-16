@@ -1,5 +1,5 @@
 import { SvgLoader, useUid, fract, easeInOutSine, clamp, type LoaderMeta, type LoaderProps } from '../../lib';
-import { GooGlowFilter, attrs, qa } from './_utils';
+import { GooGlowFilter, BodyStops, ShadowBlur, attrs, qa } from './_utils';
 
 const L = 1.9;
 const GROW = 0.42, HIT = 0.7;
@@ -9,6 +9,7 @@ const POOL = 80;
 export function DripSplash(props: LoaderProps) {
   const fid = useUid('drip-f');
   const gid = useUid('drip-g');
+  const sid = useUid('drip-s');
   return (
     <SvgLoader
       {...props}
@@ -48,7 +49,7 @@ export function DripSplash(props: LoaderProps) {
         attrs(neck, { cy: ncy, ry: Math.max(0.01, nry), rx: 2.4 });
         // spout recoils after the snap
         const rec = u > GROW && u < GROW + 0.25 ? Math.sin(((u - GROW) / 0.25) * Math.PI) : 0;
-        attrs(lip, { height: 7 - 2 * rec });
+        attrs(lip, { height: 5.5 - 1.5 * rec });
 
         // splash
         const b = u >= HIT ? (u - HIT) / (1 - HIT) : 0;
@@ -66,14 +67,16 @@ export function DripSplash(props: LoaderProps) {
       {({ color, accent }) => (
         <>
           <defs>
-            <linearGradient id={gid} x1="0" y1="10" x2="0" y2="90" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor={color} />
-              <stop offset="1" stopColor={accent} />
+            <linearGradient id={gid} x1="30" y1="8" x2="70" y2="92" gradientUnits="userSpaceOnUse">
+              <BodyStops color={color} accent={accent} />
             </linearGradient>
-            <GooGlowFilter id={fid} blur={2.6} glow={4} glowColor={accent} glowOpacity={0.5} />
+            <GooGlowFilter id={fid} blur={2.6} glow={4} glowColor={accent} glowOpacity={0.45} bump={2.2} />
+            <ShadowBlur id={sid} blur={2} />
           </defs>
+          <ellipse cx="50" cy={POOL + 11} rx="32" ry="2.6" fill="#000" opacity="0.4" filter={`url(#${sid})`} />
+          <rect x="38" y="9" width="24" height="7" rx="3.5" fill={color} opacity="0.9" />
           <g filter={`url(#${fid})`} fill={`url(#${gid})`}>
-            <rect data-lip="" x="38" y="9" width="24" height="7" rx="3.5" />
+            <rect data-lip="" x="41" y="12" width="18" height="5" rx="2.5" />
             <ellipse data-neck="" cx="50" cy="16" rx="2.4" ry="0.01" />
             <ellipse data-drop="" cx="50" cy="20" rx="3" ry="3" />
             <rect x="16" y={POOL} width="68" height="9" rx="4.5" />

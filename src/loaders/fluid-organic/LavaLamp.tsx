@@ -1,5 +1,5 @@
 import { SvgLoader, useUid, pingPong, type LoaderMeta, type LoaderProps } from '../../lib';
-import { GooGlowFilter } from './_utils';
+import { GooGlowFilter, BodyStops, ShadowBlur } from './_utils';
 
 const BUBBLES = [
   { r: 8, ph: 0.0, per: 4.8, x: -2 },
@@ -34,16 +34,26 @@ export function LavaLamp(props: LoaderProps) {
       {({ color, accent }) => (
         <>
           <defs>
-            <GooGlowFilter id={`${id}-f`} blur={3} sharp={20} shift={-8} glow={3.5} glowColor={accent} glowOpacity={0.55} />
-            <linearGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" x1="0" y1="80" x2="0" y2="20">
-              <stop offset="0" stopColor={accent} />
-              <stop offset="1" stopColor={color} />
+            <GooGlowFilter id={`${id}-f`} blur={3} sharp={20} shift={-8} glow={3.5} glowColor={accent} glowOpacity={0.5} bump={2.4} core={0.4} />
+            <linearGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" x1="36" y1="20" x2="64" y2="84">
+              <BodyStops color={color} accent={accent} light={0.5} />
             </linearGradient>
+            <linearGradient id={`${id}-gl`} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor={color} stopOpacity="0.16" />
+              <stop offset="0.5" stopColor={accent} stopOpacity="0.05" />
+              <stop offset="1" stopColor="#000" stopOpacity="0.25" />
+            </linearGradient>
+            <linearGradient id={`${id}-st`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor={color} stopOpacity="0.85" />
+              <stop offset="1" stopColor={color} stopOpacity="0.3" />
+            </linearGradient>
+            <ShadowBlur id={`${id}-s`} blur={1.8} />
             <clipPath id={`${id}-c`}>
               <rect x="31" y="12" width="38" height="76" rx="19" />
             </clipPath>
           </defs>
-          <rect x="31" y="12" width="38" height="76" rx="19" fill={accent} fillOpacity={0.06} stroke={color} strokeOpacity={0.5} strokeWidth="2.8" />
+          <ellipse cx="50" cy="91" rx="18" ry="2.2" fill="#000" opacity="0.42" filter={`url(#${id}-s)`} />
+          <rect x="31" y="12" width="38" height="76" rx="19" fill={`url(#${id}-gl)`} stroke={`url(#${id}-st)`} strokeWidth="3" />
           <g clipPath={`url(#${id}-c)`}>
             <g filter={`url(#${id}-f)`} fill={`url(#${id}-g)`}>
               <ellipse data-pb="" cx="50" cy={BOT + 6} rx="17" ry="9" />
@@ -53,7 +63,8 @@ export function LavaLamp(props: LoaderProps) {
               ))}
             </g>
           </g>
-          <path d="M37 22 Q35 32 35.5 44" fill="none" stroke="#fff" strokeOpacity={0.3} strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M37.5 24 Q35.6 33 36 46" fill="none" stroke="#fff" strokeOpacity={0.5} strokeWidth="2.4" strokeLinecap="round" />
+          <path d="M62.5 64 Q64 72 61 78" fill="none" stroke="#fff" strokeOpacity={0.18} strokeWidth="1.6" strokeLinecap="round" />
         </>
       )}
     </SvgLoader>

@@ -1,5 +1,6 @@
 import { SvgLoader, useUid, fract, clamp, easeOutCubic, easeInOutSine, type LoaderMeta, type LoaderProps } from '../../lib';
 import { attrs, nodes, win } from './_utils';
+import { MatDefs, url, useMat } from './_mat';
 
 const P = 2.9;
 const OUT = 30;
@@ -19,6 +20,8 @@ function pos(k: number, p: number) {
 export function MagnetSnap(props: LoaderProps) {
   const blur = useUid('mag-blur');
   const halo = useUid('mag-halo');
+  const m = useMat('mag');
+  const well = useUid('mag-well');
   return (
     <SvgLoader
       {...props}
@@ -51,7 +54,7 @@ export function MagnetSnap(props: LoaderProps) {
         if (rp < 1) {
           const e = easeOutCubic(rp);
           const s = 1 + 2.6 * e;
-          attrs(rip, { transform: `translate(50 50) scale(${s.toFixed(3)})`, 'stroke-opacity': 0.9 * (1 - rp) * (1 - rp), 'stroke-width': 3 / s });
+          attrs(rip, { transform: `translate(50 50) scale(${s.toFixed(3)})`, 'stroke-opacity': 0.9 * (1 - rp) * (1 - rp), 'stroke-width': 3.2 / Math.sqrt(s) });
         } else attrs(rip, { 'stroke-opacity': 0 });
       }}
     >
@@ -66,17 +69,36 @@ export function MagnetSnap(props: LoaderProps) {
               <stop offset="1" stopColor={accent} stopOpacity="0" />
             </radialGradient>
           </defs>
+          <MatDefs m={m} drop={2.4} />
+          {/* recessed well: dark under the top lip, lit along the bottom lip */}
+          <linearGradient id={well} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#000" stopOpacity="0.6" />
+            <stop offset="0.45" stopColor="#000" stopOpacity="0.15" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0.16" />
+          </linearGradient>
           <circle data-h="" cx="50" cy="50" r="30" fill={`url(#${halo})`} />
           <rect data-rip="" x="-13" y="-13" width="26" height="26" rx="8" fill="none" stroke={accent} />
-          <g data-slot="" stroke={color} strokeWidth="2.6" fill="none">
-            <rect data-fill="" x="-13" y="-13" width="26" height="26" rx="8" fill={accent} stroke="none" />
-            <rect x="-13" y="-13" width="26" height="26" rx="8" />
+          <g data-slot="" fill="none">
+            {/* raised bezel */}
+            <rect x="-16" y="-16" width="32" height="32" rx="10.5" fill={color} fillOpacity="0.22" filter={url(m.drop)} />
+            <rect x="-16" y="-16" width="32" height="32" rx="10.5" fill={url(m.shade)} />
+            <rect x="-15.4" y="-15.4" width="30.8" height="30.8" rx="10" stroke={url(m.rim)} strokeWidth="1.2" />
+            {/* the well itself */}
+            <rect x="-11.5" y="-11.5" width="23" height="23" rx="7" fill="#0b0b12" />
+            <rect data-fill="" x="-11.5" y="-11.5" width="23" height="23" rx="7" fill={accent} />
+            <rect x="-11.5" y="-11.5" width="23" height="23" rx="7" fill={`url(#${well})`} />
+            <rect data-slot-rim="" x="-11.5" y="-11.5" width="23" height="23" rx="7" stroke={color} strokeOpacity="0.35" strokeWidth="1" />
           </g>
           <g data-dot="">
-            <circle r="10.5" fill={accent} opacity="0.85" filter={`url(#${blur})`} />
+            <circle r="11" fill={accent} opacity="0.6" filter={`url(#${blur})`} />
           </g>
           <g data-dot="">
-            <circle r="7.4" fill={color} />
+            <g filter={url(m.drop)}>
+              <circle r="8.4" fill={color} />
+            </g>
+            <circle r="8.4" fill={url(m.sphere)} />
+            <circle r="8.4" fill={accent} fillOpacity="0.18" />
+            <ellipse cx="-3" cy="-3.4" rx="3" ry="1.9" fill={url(m.hl)} />
           </g>
         </>
       )}

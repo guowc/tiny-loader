@@ -5,10 +5,10 @@ import { dotWaveMeta } from './DotWave';
 import { bounceWaveMeta } from './BounceWave';
 import { assistantLobesMeta } from './AssistantLobes';
 import { micPulseMeta } from './MicPulse';
-import { haloSpectrumMeta } from './HaloSpectrum';
+import { glassCapsuleMeta } from './GlassCapsule';
 import { memoWaveformMeta } from './MemoWaveform';
 import { listeningPillMeta } from './ListeningPill';
-import { ecgPulseMeta } from './EcgPulse';
+import { voiceBlobMeta } from './VoiceBlob';
 import { assistantDotsMeta } from './AssistantDots';
 import { soundArcsMeta } from './SoundArcs';
 import { pluckedStringMeta } from './PluckedString';
@@ -18,10 +18,10 @@ export * from './DotWave';
 export * from './BounceWave';
 export * from './AssistantLobes';
 export * from './MicPulse';
-export * from './HaloSpectrum';
+export * from './GlassCapsule';
 export * from './MemoWaveform';
 export * from './ListeningPill';
-export * from './EcgPulse';
+export * from './VoiceBlob';
 export * from './AssistantDots';
 export * from './SoundArcs';
 export * from './PluckedString';
@@ -33,10 +33,10 @@ export const wavesVoice: LoaderMeta[] = [
   bounceWaveMeta,
   assistantLobesMeta,
   micPulseMeta,
-  haloSpectrumMeta,
+  glassCapsuleMeta,
   memoWaveformMeta,
   listeningPillMeta,
-  ecgPulseMeta,
+  voiceBlobMeta,
   assistantDotsMeta,
   soundArcsMeta,
   pluckedStringMeta,

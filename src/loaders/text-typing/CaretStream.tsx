@@ -1,5 +1,6 @@
 import { createCanvasLoader, alpha, mix, clamp, lerp, easeInOutCubic, type LoaderMeta } from '../../lib';
-import { glow, hash, pillPath } from './_utils';
+import { glow, hash } from './_utils';
+import { slab } from './_material';
 
 const D = 1.15; // seconds per line
 const LS = 16, LH = 8.5, GAP = 3.5, X0 = 16, MAXW = 68;
@@ -47,9 +48,12 @@ export const CaretStream = createCanvasLoader(
           const ww = i < wi ? full : i === wi ? full * wf : 0;
           if (ww > 0.2 * u && a > 0.01) {
             const fresh = j === k && i === wi ? 1 - wf * 0.6 : 0;
-            ctx.fillStyle = mix(color, accent, fresh * 0.9, a * (j === k ? 0.85 : 0.55));
-            pillPath(ctx, x, y - (LH * u) / 2, ww, LH * u);
-            ctx.fill();
+            slab(ctx, x, y - (LH * u) / 2, ww, LH * u, (LH * u) / 2, mix(color, accent, fresh * 0.9), {
+              a: a * (j === k ? 0.85 : 0.55),
+              spec: 0.3,
+              light: 0.25,
+              dark: 0.3,
+            });
           }
           if (ww > 0) {
             x += ww;
@@ -65,13 +69,18 @@ export const CaretStream = createCanvasLoader(
         caretX = lerp(prevEnd, X0 * u - 2.5 * u, e);
         caretY = lerp(yOf(k - 1), yOf(k), e);
       } else if (wp <= 0) caretX = X0 * u - 2.5 * u;
-      const ch = 13 * u, cw = 2.8 * u;
-      glow(ctx, caretX, caretY, 11 * u, accent, 0.45);
-      ctx.fillStyle = accent;
-      pillPath(ctx, caretX - cw / 2, caretY - ch / 2, cw, ch);
+      const ch = 14 * u, cw = 3.4 * u;
+      glow(ctx, caretX, caretY, 12 * u, accent, 0.5);
+      const cg = ctx.createLinearGradient(caretX - cw / 2, 0, caretX + cw / 2, 0);
+      cg.addColorStop(0, mix(accent, '#ffffff', 0.45));
+      cg.addColorStop(1, mix(accent, '#000000', 0.25));
+      ctx.fillStyle = cg;
+      ctx.beginPath();
+      ctx.roundRect(caretX - cw / 2, caretY - ch / 2, cw, ch, cw / 2);
       ctx.fill();
-      ctx.fillStyle = alpha('#ffffff', 0.35);
-      pillPath(ctx, caretX - cw / 4, caretY - ch / 2 + u, cw / 2, ch - 2 * u);
+      ctx.fillStyle = alpha('#ffffff', 0.6);
+      ctx.beginPath();
+      ctx.roundRect(caretX - cw / 2 + 0.5 * u, caretY - ch / 2 + 1.2 * u, cw * 0.32, ch * 0.45, cw * 0.16);
       ctx.fill();
     },
   },

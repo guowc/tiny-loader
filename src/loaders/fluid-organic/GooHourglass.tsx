@@ -1,5 +1,5 @@
 import { SvgLoader, useUid, fract, clamp, easeInOutCubic, smoothstep, type LoaderMeta, type LoaderProps } from '../../lib';
-import { GooGlowFilter, attrs } from './_utils';
+import { GooGlowFilter, BodyStops, ShadowBlur, attrs, qa } from './_utils';
 
 const L = 3;
 const FLOW = 0.76;
@@ -19,7 +19,7 @@ export function GooHourglass(props: LoaderProps) {
         const f = u < FLOW ? 0 : (u - FLOW) / (1 - FLOW);
         // eased half turn with a little settle
         const ang = 180 * easeInOutCubic(clamp(f / 0.8)) + 7 * Math.sin(Math.PI * clamp((f - 0.6) / 0.4)) * (f > 0.6 ? 1 : 0);
-        attrs(svg.querySelector('[data-rot]'), { transform: `rotate(${ang.toFixed(2)} 50 50)` });
+        qa(svg, '[data-rot]').forEach((g) => attrs(g, { transform: `rotate(${ang.toFixed(2)} 50 50)` }));
         // after the flip the pile slides from the cap down to the neck (in glass frame: upward)
         const slide = 8 * smoothstep(0.35, 0.95, f);
         const top = 22 + 28 * e;
@@ -37,19 +37,35 @@ export function GooHourglass(props: LoaderProps) {
       {({ color, accent }) => (
         <>
           <defs>
-            <linearGradient id={gid} x1="0" y1="15" x2="0" y2="85" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor={accent} />
-              <stop offset="0.5" stopColor={color} />
-              <stop offset="1" stopColor={accent} />
+            <linearGradient id={gid} x1="30" y1="20" x2="70" y2="86" gradientUnits="userSpaceOnUse">
+              <BodyStops color={color} accent={accent} light={0.4} dark={0.3} />
             </linearGradient>
+            {/* 180°-symmetric shading so the flip loops seamlessly */}
+            <linearGradient id={`${gid}c`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor={color} stopOpacity="0.55" />
+              <stop offset="0.5" stopColor="#ffffff" />
+              <stop offset="1" stopColor={color} stopOpacity="0.55" />
+            </linearGradient>
+            <linearGradient id={`${gid}s`} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor={color} stopOpacity="0.8" />
+              <stop offset="0.5" stopColor={color} stopOpacity="0.3" />
+              <stop offset="1" stopColor={color} stopOpacity="0.8" />
+            </linearGradient>
+            <ShadowBlur id={`${fid}s`} blur={1.8} />
             <clipPath id={cid} clipPathUnits="userSpaceOnUse">
               <path d={GLASS} />
             </clipPath>
             <GooGlowFilter id={fid} blur={1.8} sharp={20} shift={-8} glow={3.5} glowColor={accent} glowOpacity={0.55} />
           </defs>
+          <ellipse cx="50" cy="94.5" rx="26" ry="2" fill="#000" opacity="0.4" filter={`url(#${fid}s)`} />
+          <g data-rot="">
+            <path d={GLASS} fill={color} fillOpacity={0.05} />
+          </g>
+          {/* filter outside the rotation so the light stays top-left */}
+          <g filter={`url(#${fid})`}>
           <g data-rot="">
             <g clipPath={`url(#${cid})`}>
-              <g filter={`url(#${fid})`} fill={`url(#${gid})`}>
+              <g fill={`url(#${gid})`}>
                 <rect data-top="" x="10" y="22" width="80" height="28" />
                 <rect data-bot="" x="10" y="86" width="80" height="0" />
                 <ellipse data-mound="" cx="50" cy="86" rx="18" ry="0" />
@@ -57,9 +73,13 @@ export function GooHourglass(props: LoaderProps) {
                 <circle data-bead="" cx="50" cy="50" r="0" />
               </g>
             </g>
-            <path d={GLASS} fill="none" stroke={color} strokeOpacity={0.45} strokeWidth="2.6" strokeLinejoin="round" />
-            <rect x="20" y="9" width="60" height="6" rx="3" fill={color} />
-            <rect x="20" y="85" width="60" height="6" rx="3" fill={color} />
+          </g>
+          </g>
+          <g data-rot="">
+            <path d={GLASS} fill="none" stroke={`url(#${gid}s)`} strokeWidth="3" strokeLinejoin="round" />
+            <path d="M30 19 C30.5 29 37 36 42 40.5M70 81 C69.5 71 63 64 58 59.5" fill="none" stroke="#fff" strokeOpacity={0.35} strokeWidth="1.8" strokeLinecap="round" />
+            <rect x="20" y="8" width="60" height="7" rx="3.5" fill={`url(#${gid}c)`} />
+            <rect x="20" y="85" width="60" height="7" rx="3.5" fill={`url(#${gid}c)`} />
           </g>
         </>
       )}

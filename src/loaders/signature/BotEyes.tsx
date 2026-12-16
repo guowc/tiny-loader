@@ -1,5 +1,6 @@
 import { SvgLoader, useUid, fract, lerp, easeInOutCubic, easeInOutSine, type LoaderMeta, type LoaderProps } from '../../lib';
 import { easeOutBack, nodes } from './_utils';
+import { MatDefs, url, useMat } from './_mat';
 
 const P = 5.2;
 const GAP = 15;
@@ -42,6 +43,8 @@ function sample(p: number) {
 export function BotEyes(props: LoaderProps) {
   const blur = useUid('beye-blur');
   const halo = useUid('beye-halo');
+  const m = useMat('beye');
+  const visor = useUid('beye-visor');
   return (
     <SvgLoader
       {...props}
@@ -50,6 +53,7 @@ export function BotEyes(props: LoaderProps) {
         const bob = Math.sin((t / P) * Math.PI * 4) * 0.6;
         const strokes = nodes(svg, 'eye');
         const glows = nodes(svg, 'eg');
+        const his = nodes(svg, 'ehi');
         [-1, 1].forEach((side, i) => {
           const cx = 50 + side * GAP + x, cy = 50 + y + bob;
           const tf = `translate(0 ${(cy * (1 - b)).toFixed(2)}) scale(1 ${b.toFixed(3)})`;
@@ -61,6 +65,10 @@ export function BotEyes(props: LoaderProps) {
           glows[i].setAttribute('transform', tf);
           glows[i].setAttribute('d', d);
           glows[i].setAttribute('stroke-width', (s[6] + 4).toFixed(2));
+          // glossy core highlight on each eye, offset toward the key light
+          his[i].setAttribute('d', d);
+          his[i].setAttribute('transform', tf);
+          his[i].setAttribute('stroke-width', (s[6] * 0.34).toFixed(2));
         });
         const h = nodes(svg, 'h')[0];
         h.setAttribute('cx', (50 + x * 0.6).toFixed(2));
@@ -77,7 +85,21 @@ export function BotEyes(props: LoaderProps) {
               <stop offset="1" stopColor={accent} stopOpacity="0" />
             </radialGradient>
           </defs>
+          <MatDefs m={m} drop={2.6} />
+          <linearGradient id={visor} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor={color} stopOpacity="0.2" />
+            <stop offset="0.5" stopColor={accent} stopOpacity="0.1" />
+            <stop offset="1" stopColor={color} stopOpacity="0.06" />
+          </linearGradient>
           <ellipse data-h="" cx="50" cy="50" rx="40" ry="30" fill={`url(#${halo})`} />
+          {/* dark glass visor the eyes glow behind */}
+          <g filter={url(m.drop)}>
+            <rect x="13" y="27" width="74" height="46" rx="23" fill="#0b0b12" fillOpacity="0.92" />
+          </g>
+          <rect x="13" y="27" width="74" height="46" rx="23" fill={`url(#${visor})`} />
+          <rect x="13" y="27" width="74" height="46" rx="23" fill={url(m.glass)} />
+          <rect x="13.7" y="27.7" width="72.6" height="44.6" rx="22.3" fill="none" stroke={url(m.rim)} strokeWidth="1.4" />
+          <path d="M24 36 C30 31 40 30 50 30" fill="none" stroke="#fff" strokeOpacity="0.32" strokeWidth="2.2" strokeLinecap="round" filter={url(m.soft)} />
           <g fill="none" stroke={accent} strokeOpacity="0.85" strokeLinecap="round" filter={`url(#${blur})`}>
             <path data-eg="" />
             <path data-eg="" />
@@ -85,6 +107,10 @@ export function BotEyes(props: LoaderProps) {
           <g fill="none" stroke={color} strokeLinecap="round">
             <path data-eye="" />
             <path data-eye="" />
+          </g>
+          <g fill="none" stroke="#fff" strokeOpacity="0.75" strokeLinecap="round" transform="translate(-0.9 -1.6)" filter={url(m.soft)}>
+            <path data-ehi="" />
+            <path data-ehi="" />
           </g>
         </>
       )}

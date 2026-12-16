@@ -1,5 +1,5 @@
 import { createCanvasLoader, alpha, mix, TAU, type LoaderMeta, type Vec3 } from '../../lib';
-import { ball, glow, proj, spring } from './_solid';
+import { ball, glow, proj, shadow, spring } from './_solid';
 import { rotXYZ } from './_utils';
 
 const N = 6;
@@ -13,16 +13,24 @@ export const CarouselOrbs = createCanvasLoader(
       const k = Math.floor(t / STEP), f = t / STEP - k;
       const rot = ((k + spring(f, 6, 2.4)) / N) * TAU;
       const tilt = (p: Vec3) => rotXYZ(p, 0.42, 0, 0.12);
-      // the ring itself, as a soft ellipse track
-      ctx.lineWidth = w * 0.014;
-      ctx.strokeStyle = alpha(color, 0.16);
+      // a solid glass turntable the orbs ride on (not a hairline track)
+      const PL = 0.2;
       ctx.beginPath();
       for (let i = 0; i <= 48; i++) {
         const a = (i / 48) * TAU;
-        const [x, y] = proj(tilt([Math.sin(a), 0, -Math.cos(a)]), cx, cy, R, fov);
+        const [x, y] = proj(tilt([Math.sin(a) * 1.22, PL, -Math.cos(a) * 1.22]), cx, cy, R, fov);
         if (i) ctx.lineTo(x, y);
         else ctx.moveTo(x, y);
       }
+      ctx.closePath();
+      const pg = ctx.createLinearGradient(cx - R, cy - R * 0.4, cx + R, cy + R * 0.6);
+      pg.addColorStop(0, alpha(mix(color, '#ffffff', 0.5), 0.16));
+      pg.addColorStop(0.55, alpha(color, 0.06));
+      pg.addColorStop(1, alpha(accent, 0.14));
+      ctx.fillStyle = pg;
+      ctx.fill();
+      ctx.lineWidth = w * 0.018;
+      ctx.strokeStyle = alpha(mix(color, '#ffffff', 0.4), 0.14);
       ctx.stroke();
       const orbs = Array.from({ length: N }, (_, i) => {
         const a = (i / N) * TAU + rot;
@@ -33,8 +41,10 @@ export const CarouselOrbs = createCanvasLoader(
       for (const o of orbs) {
         const depth = (1 - o.p[2]) / 2; // 0 back .. 1 front
         const r = w * 0.085 * o.s[2] * (1 + 0.28 * o.front);
+        const sp = proj([o.p[0], o.p[1] + PL, o.p[2]], cx, cy, R, fov);
+        shadow(ctx, sp[0], sp[1], r * 1.1, r * 0.32, 0.35 + 0.2 * depth);
         glow(ctx, o.s[0], o.s[1], r * 2.6, accent, 0.55 * o.front);
-        ball(ctx, o.s[0], o.s[1], r, mix(color, accent, o.front), 0.45 + 0.55 * depth);
+        ball(ctx, o.s[0], o.s[1] - r * 0.35, r, mix(color, accent, o.front), 0.45 + 0.55 * depth, o.front > 0.3 ? mix(accent, '#ffffff', 0.4) : accent);
       }
     },
   },

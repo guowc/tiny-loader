@@ -1,7 +1,8 @@
 import { createCanvasLoader, alpha, mix, fract, smoothstep, easeInOutCubic, easeInOutSine, noise2, TAU, type LoaderMeta } from '../../lib';
-import { dot, glow } from './_utils';
+import { glow } from './_utils';
+import { ringGroove, sphere } from './_material';
 
-const N = 14;
+const N = 10;
 const P = 3.4;
 
 /** Diffusion denoising: drifting noisy dots settle into a perfect ring, glow, and dissolve back into noise. */
@@ -20,13 +21,17 @@ export const DenoiseRing = createCanvasLoader(
       const R = w * 0.29 * (1 + 0.05 * pulse);
       const rot = t * 0.7;
       glow(ctx, cx, cy, w * 0.48, accent, 0.25 * pulse);
-      // ring line appears when clean
-      if (clean > 0.01) {
-        ctx.strokeStyle = alpha(accent, 0.45 * clean);
-        ctx.lineWidth = w * 0.018;
+      // a solid groove settles in when the ring is clean; the beads sit in it
+      const settle = smoothstep(0.35, 0.6, p) * (1 - smoothstep(0.72, 0.9, p));
+      if (settle > 0.01) {
+        ctx.globalAlpha = settle;
+        ringGroove(ctx, cx, cy, R, w * 0.1, color, 0.11);
+        ctx.strokeStyle = alpha(accent, 0.22 * clean);
+        ctx.lineWidth = w * 0.05;
         ctx.beginPath();
         ctx.arc(cx, cy, R, 0, TAU);
         ctx.stroke();
+        ctx.globalAlpha = 1;
       }
       for (let i = 0; i < N; i++) {
         const a = rot + (i / N) * TAU;
@@ -36,7 +41,7 @@ export const DenoiseRing = createCanvasLoader(
         const y = cy + Math.sin(a) * R + ny * w * 0.13 * A;
         const sz = 1 + 0.35 * A * noise2(i * 4.1, t * 0.6);
         const tint = clean * (0.5 + 0.5 * Math.cos(a - rot * 2));
-        dot(ctx, x, y, w * 0.034 * sz, mix(color, accent, 0.25 + 0.75 * tint, 0.55 + 0.45 * (1 - A * 0.6)));
+        sphere(ctx, x, y, w * 0.047 * sz, mix(color, accent, 0.25 + 0.75 * tint), { a: 0.6 + 0.4 * (1 - A * 0.6), spec: 0.6 });
       }
     },
   },

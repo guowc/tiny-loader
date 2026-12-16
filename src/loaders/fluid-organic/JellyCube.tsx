@@ -1,5 +1,5 @@
 import { SvgLoader, useUid, fract, clamp, easeInOutSine, type LoaderMeta, type LoaderProps } from '../../lib';
-import { GlowFilter, attrs } from './_utils';
+import { GlowFilter, BodyStops, ShadowBlur, attrs } from './_utils';
 
 const L = 1.5;
 const S = 34; // cube size
@@ -43,22 +43,24 @@ export function JellyCube(props: LoaderProps) {
           transform: `translate(50 ${cy.toFixed(2)}) skewX(${skew.toFixed(2)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(0 ${(-S / 2).toFixed(2)}) rotate(${rot.toFixed(2)})`,
         });
         const lift = clamp(-y / H);
-        attrs(svg.querySelector('[data-sh]'), { rx: 20 * sx * (1 - 0.4 * lift), opacity: 0.45 * (1 - 0.6 * lift) });
+        attrs(svg.querySelector('[data-sh]'), { rx: 20 * sx * (1 - 0.4 * lift), opacity: 0.5 * (1 - 0.6 * lift) });
       }}
     >
       {({ color, accent }) => (
         <>
           <defs>
-            <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor={color} />
-              <stop offset="1" stopColor={accent} />
-            </linearGradient>
-            <GlowFilter id={fid} glow={4} glowColor={accent} glowOpacity={0.55} />
+            {/* centred so the 90° hop is seamless; the fixed light comes from the filter */}
+            <radialGradient id={gid} cx="0" cy="0" r="25" gradientUnits="userSpaceOnUse">
+              <BodyStops color={color} accent={accent} light={0.4} dark={0.4} />
+            </radialGradient>
+            <GlowFilter id={fid} glow={4} glowColor={accent} glowOpacity={0.45} bump={3.4} core={0.45} />
+            <ShadowBlur id={`${fid}s`} blur={1.8} />
           </defs>
-          <ellipse data-sh="" cx="50" cy={FLOOR + 3} rx="20" ry="3" fill={accent} opacity="0.45" />
-          <g data-c="" filter={`url(#${fid})`}>
-            <rect x={-S / 2} y={-S / 2} width={S} height={S} rx="10" fill={`url(#${gid})`} />
-            <rect x={-S / 2 + 6} y={-S / 2 + 6} width="9" height="5" rx="2.5" fill="#fff" fillOpacity="0.45" />
+          <ellipse data-sh="" cx="50" cy={FLOOR + 2} rx="20" ry="2.6" fill="#000" opacity="0.45" filter={`url(#${fid}s)`} />
+          <g filter={`url(#${fid})`}>
+            <g data-c="">
+              <rect x={-S / 2} y={-S / 2} width={S} height={S} rx="10" fill={`url(#${gid})`} fillOpacity="0.96" />
+            </g>
           </g>
         </>
       )}

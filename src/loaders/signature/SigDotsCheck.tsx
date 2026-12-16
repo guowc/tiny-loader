@@ -1,5 +1,6 @@
 import { SvgLoader, useUid, clamp, lerp, easeInOutCubic, easeInOutSine, type LoaderMeta, type LoaderProps } from '../../lib';
 import { attrs, easeOutBack, nodes, win } from './_utils';
+import { MatDefs, url, useMat } from './_mat';
 
 const CYCLE = 3.6;
 const ROW: [number, number][] = [[28, 50], [50, 50], [72, 50]];
@@ -12,6 +13,8 @@ const D = `M${CHECK[0][0]} ${CHECK[0][1]} L${CHECK[1][0]} ${CHECK[1][1]} L${CHEC
 export function SigDotsCheck(props: LoaderProps) {
   const glow = useUid('dc-glow');
   const halo = useUid('dc-halo');
+  const m = useMat('dc');
+  const sshade = useUid('dc-ss');
   return (
     <SvgLoader
       {...props}
@@ -25,6 +28,9 @@ export function SigDotsCheck(props: LoaderProps) {
         const m = back > 0 ? 1 - easeOutBack(back, 1.6) : easeOutBack(toCheck, 1.9);
         const dots = nodes<SVGCircleElement>(svg, 'd');
         const dglow = nodes<SVGCircleElement>(svg, 'dg');
+        const dsh = nodes<SVGCircleElement>(svg, 'ds');
+        const dhl = nodes<SVGEllipseElement>(svg, 'dh');
+        const dfl = nodes<SVGEllipseElement>(svg, 'df');
         const head = easeInOutCubic(draw) * LEN;
         const tail = easeInOutCubic(undraw) * LEN;
         for (let i = 0; i < 3; i++) {
@@ -37,6 +43,11 @@ export function SigDotsCheck(props: LoaderProps) {
           const at = i === 0 ? 0 : i === 1 ? SEG1 : LEN;
           const lit = clamp((head - at + 4) / 6) * (1 - clamp((tail - at + 2) / 6));
           attrs(dots[i], { cx: x, cy: y });
+          attrs(dsh[i], { cx: x, cy: y });
+          attrs(dhl[i], { cx: x - 1.9, cy: y - 2.2 });
+          // contact shadow on the floor stays put and tightens as the dot comes down
+          const up = bounce * (1 - m);
+          attrs(dfl[i], { cx: x + 1, cy: y + up + 7.2, rx: 5.2 - up * 0.15, opacity: 0.6 - up * 0.03 });
           attrs(dglow[i], { cx: x, cy: y, opacity: 0.25 + 0.75 * lit });
         }
         const vis = head - tail;
@@ -60,14 +71,29 @@ export function SigDotsCheck(props: LoaderProps) {
               <stop offset="1" stopColor={accent} stopOpacity="0" />
             </radialGradient>
           </defs>
+          <MatDefs m={m} drop={1.8} />
+          <linearGradient id={sshade} x1="27" y1="35" x2="74" y2="67" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.4" />
+            <stop offset="0.45" stopColor="#fff" stopOpacity="0" />
+            <stop offset="1" stopColor="#000" stopOpacity="0.35" />
+          </linearGradient>
           <circle data-h="" cx="50" cy="52" r="30" fill={`url(#${halo})`} />
           <g data-all="">
             <g filter={`url(#${glow})`}>
               <path data-s="" d={D} fill="none" stroke={accent} strokeWidth="11.2" strokeLinecap="round" strokeLinejoin="round" opacity="0" />
               {ROW.map((_, i) => <circle key={i} data-dg="" r="7" fill={accent} />)}
             </g>
+            {ROW.map((_, i) => <ellipse key={i} data-df="" ry="1.6" fill="#000" filter={url(m.soft)} />)}
             {ROW.map((_, i) => <circle key={i} data-d="" r="5.6" fill={color} />)}
-            <path data-s="" d={D} fill="none" stroke={accent} strokeWidth="11.2" strokeLinecap="round" strokeLinejoin="round" opacity="0" />
+            {ROW.map((_, i) => <circle key={i} data-ds="" r="5.6" fill={url(m.sphere)} />)}
+            {ROW.map((_, i) => <ellipse key={i} data-dh="" rx="2" ry="1.3" fill={url(m.hl)} />)}
+            <g filter={url(m.drop)}>
+              <path data-s="" d={D} fill="none" stroke={accent} strokeWidth="11.2" strokeLinecap="round" strokeLinejoin="round" opacity="0" />
+            </g>
+            <path data-s="" d={D} fill="none" stroke={`url(#${sshade})`} strokeWidth="11.2" strokeLinecap="round" strokeLinejoin="round" opacity="0" />
+            <g transform="translate(-0.8 -1.6)" filter={url(m.soft)}>
+              <path data-s="" d={D} fill="none" stroke="#fff" strokeOpacity="0.6" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity="0" />
+            </g>
           </g>
         </>
       )}

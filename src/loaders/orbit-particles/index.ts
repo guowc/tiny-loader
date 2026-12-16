@@ -1,25 +1,25 @@
 import type { LoaderMeta } from '../../lib';
 import { atomOrbitMeta } from './AtomOrbit';
-import { keplerSlingshotMeta } from './KeplerSlingshot';
+import { bowlMarblesMeta } from './BowlMarbles';
 import { cometTrioMeta } from './CometTrio';
 import { binaryWaltzMeta } from './BinaryWaltz';
-import { orreryAlignMeta } from './OrreryAlign';
+import { glassSwapMeta } from './GlassSwap';
 import { tidalMoonMeta } from './TidalMoon';
-import { spiralInfallMeta } from './SpiralInfall';
-import { threeBodyEightMeta } from './ThreeBodyEight';
+import { squircleKnobMeta } from './SquircleKnob';
+import { pedestalTrioMeta } from './PedestalTrio';
 import { quantumLeapMeta } from './QuantumLeap';
 import { moonEclipseMeta } from './MoonEclipse';
 import { marbleLoopMeta } from './MarbleLoop';
 import { carouselHopMeta } from './CarouselHop';
 import { ringedPlanetMeta } from './RingedPlanet';
 export * from './AtomOrbit';
-export * from './KeplerSlingshot';
+export * from './BowlMarbles';
 export * from './CometTrio';
 export * from './BinaryWaltz';
-export * from './OrreryAlign';
+export * from './GlassSwap';
 export * from './TidalMoon';
-export * from './SpiralInfall';
-export * from './ThreeBodyEight';
+export * from './SquircleKnob';
+export * from './PedestalTrio';
 export * from './QuantumLeap';
 export * from './MoonEclipse';
 export * from './MarbleLoop';
@@ -28,13 +28,13 @@ export * from './RingedPlanet';
 
 export const orbitParticles: LoaderMeta[] = [
   atomOrbitMeta,
-  keplerSlingshotMeta,
+  bowlMarblesMeta,
   cometTrioMeta,
   binaryWaltzMeta,
-  orreryAlignMeta,
+  glassSwapMeta,
   tidalMoonMeta,
-  spiralInfallMeta,
-  threeBodyEightMeta,
+  squircleKnobMeta,
+  pedestalTrioMeta,
   quantumLeapMeta,
   moonEclipseMeta,
   marbleLoopMeta,

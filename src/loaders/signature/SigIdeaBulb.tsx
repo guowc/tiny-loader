@@ -1,5 +1,6 @@
 import { SvgLoader, useUid, clamp, easeInOutCubic, easeInOutSine, type LoaderMeta, type LoaderProps } from '../../lib';
 import { attrs, easeOutBack, nodes, spring, win } from './_utils';
+import { MatDefs, url, useMat } from './_mat';
 
 const CYCLE = 3.4;
 const BULB = 'M41 66 C41 58 27 54 27 39 A23 23 0 1 1 73 39 C73 54 59 58 59 66 Z';
@@ -10,6 +11,7 @@ const RAYS = [-150, -120, -90, -60, -30];
 export function SigIdeaBulb(props: LoaderProps) {
   const glow = useUid('ib-glow');
   const halo = useUid('ib-halo');
+  const m = useMat('ib');
   return (
     <SvgLoader
       {...props}
@@ -53,16 +55,29 @@ export function SigIdeaBulb(props: LoaderProps) {
             </radialGradient>
           </defs>
           <circle data-h="" cx="50" cy="40" r="30" fill={`url(#${halo})`} />
+          <MatDefs m={m} drop={2} />
+          {/* glass bulb: tinted body lit from within, fresnel edges, rim light and a curved specular streak */}
+          <path d={BULB} fill={color} fillOpacity="0.07" />
           <path data-fill="" d={BULB} fill={accent} />
-          <path d={BULB} fill="none" stroke={color} strokeWidth="2.6" strokeLinejoin="round" />
+          <path d={BULB} fill={url(m.glass)} />
+          <path d={BULB} fill={url(m.shade)} opacity="0.5" />
+          <path d={BULB} fill="none" stroke={color} strokeOpacity="0.6" strokeWidth="2.4" strokeLinejoin="round" />
+          <path d={BULB} fill="none" stroke={url(m.rim)} strokeWidth="1.2" strokeLinejoin="round" />
+          <path d="M33.5 30 C35 24 39.5 20 45 18.5" fill="none" stroke="#fff" strokeOpacity="0.75" strokeWidth="2.6" strokeLinecap="round" filter={url(m.soft)} />
+          <ellipse cx="32.6" cy="36" rx="1.5" ry="2.2" fill="#fff" fillOpacity="0.6" filter={url(m.soft)} />
           <g filter={`url(#${glow})`} data-fg="">
             <path data-f="" d={FIL} pathLength={100} fill="none" stroke={accent} strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
           </g>
           <path data-f="" d={FIL} pathLength={100} fill="none" stroke={accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-          <g stroke={color} strokeLinecap="round">
-            <line x1="40" y1="71.5" x2="60" y2="71.5" strokeWidth="3.4" />
-            <line x1="42" y1="77.5" x2="58" y2="77.5" strokeWidth="3.4" />
-            <line x1="46.5" y1="83" x2="53.5" y2="83" strokeWidth="3.2" />
+          {/* metal screw base: solid shaded bands */}
+          <g filter={url(m.drop)}>
+            {[[38.5, 68.6, 23, 5.6], [40.5, 74.8, 19, 5.4], [45, 80.6, 10, 4.6]].map(([x, y, w, h], i) => (
+              <g key={i}>
+                <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={color} />
+                <rect x={x} y={y} width={w} height={h} rx={h / 2} fill={url(m.shade)} />
+                <rect x={x + 1.4} y={y + 0.7} width={w - 2.8} height={1.3} rx="0.65" fill="#fff" fillOpacity="0.6" />
+              </g>
+            ))}
           </g>
           <g stroke={accent} strokeWidth="2.8" strokeLinecap="round">
             {RAYS.map((_, i) => <line key={i} data-ray="" />)}

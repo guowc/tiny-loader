@@ -1,5 +1,5 @@
 import { SvgLoader, useUid, TAU, type LoaderMeta, type LoaderProps } from '../../lib';
-import { GooGlowFilter, attrs, qa } from './_utils';
+import { GooGlowFilter, BodyStops, attrs, qa } from './_utils';
 
 const N = 8;
 const RING = 30;
@@ -32,11 +32,10 @@ export function GooSpinner(props: LoaderProps) {
       {({ color, accent }) => (
         <>
           <defs>
-            <radialGradient id={gid} cx="50" cy="50" r="42" gradientUnits="userSpaceOnUse">
-              <stop offset="0.5" stopColor={accent} />
-              <stop offset="1" stopColor={color} />
-            </radialGradient>
-            <GooGlowFilter id={fid} blur={2.6} sharp={22} shift={-9} glow={4} glowColor={accent} glowOpacity={0.5} />
+            <linearGradient id={gid} x1="18" y1="14" x2="82" y2="86" gradientUnits="userSpaceOnUse">
+              <BodyStops color={color} accent={accent} light={0.45} />
+            </linearGradient>
+            <GooGlowFilter id={fid} blur={2.6} sharp={22} shift={-9} glow={4} glowColor={accent} glowOpacity={0.45} bump={2} />
           </defs>
           <g filter={`url(#${fid})`} fill={`url(#${gid})`}>
             {Array.from({ length: N }, (_, i) => (

@@ -1,5 +1,6 @@
 import { createCanvasLoader, alpha, mix, fract, clamp, easeInOutCubic, project, type LoaderMeta, type Vec3 } from '../../lib';
 import { easeOutBack, win } from './_utils';
+import { INK, blob } from './_paint';
 
 const P = 4;
 const TIP = 1.3;
@@ -31,7 +32,7 @@ export const Crystal = createCanvasLoader(
       const p = fract(t / P);
       const open = easeOutBack(win(p, 0.22, 0.26), 1.6) * (1 - easeInOutCubic(win(p, 0.7, 0.2)));
       const click = Math.exp(-Math.pow((p - 0.91) / 0.035, 2));
-      const cx = w / 2, cy = w / 2, R = w * 0.235;
+      const cx = w / 2, cy = w * 0.46, R = w * 0.215;
       const yaw = t * 0.7;
       const tilt = -0.32;
       const gap = 0.36 * open;
@@ -68,6 +69,9 @@ export const Crystal = createCanvasLoader(
       halo.addColorStop(1, alpha(accent, 0));
       ctx.fillStyle = halo;
       ctx.fillRect(0, 0, w, w);
+      // contact shadow + light pool on the floor (tightens when the halves close)
+      blob(ctx, cx, w * 0.9, R * (0.9 + 0.2 * core), R * 0.16, '#000000', 0.55);
+      blob(ctx, cx, w * 0.9, R * 1.1, R * 0.2, accent, 0.18 + 0.3 * core);
 
       ctx.lineJoin = 'round';
       const lw = w * 0.02;
@@ -95,14 +99,28 @@ export const Crystal = createCanvasLoader(
           continue;
         }
         const l = clamp(it.lit * 0.5 + 0.5);
-        ctx.fillStyle = it.front
-          ? mix(accent, color, 0.15 + 0.7 * l * l, 0.32 + 0.5 * l)
-          : alpha(accent, 0.14);
+        if (!it.front) {
+          // far facets seen through the glass: deep, saturated, no outline
+          ctx.fillStyle = alpha(mix(accent, INK, 0.45), 0.85);
+          ctx.fill();
+          continue;
+        }
+        // near facets: lit glass with a light-direction gradient and a bright fresnel edge
+        const base = mix(accent, color, 0.1 + 0.75 * l * l);
+        let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+        for (const q of it.pts) { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); }
+        const fg = ctx.createLinearGradient(x0, y0, x1, y1);
+        fg.addColorStop(0, mix(base, '#ffffff', 0.3 + 0.3 * l, 0.62 + 0.3 * l));
+        fg.addColorStop(0.55, mix(base, base, 0, 0.5 + 0.35 * l));
+        fg.addColorStop(1, mix(base, INK, 0.35, 0.6 + 0.3 * l));
+        ctx.fillStyle = fg;
         ctx.fill();
-        ctx.strokeStyle = alpha(color, it.front ? 0.85 : 0.3);
-        ctx.lineWidth = lw * (it.front ? 1 : 0.7);
+        ctx.strokeStyle = alpha(mix(color, '#ffffff', 0.5), 0.3 + 0.55 * l);
+        ctx.lineWidth = lw * 0.62;
         ctx.stroke();
       }
+      // glint on the crown as the halves click shut
+      blob(ctx, cx - R * 0.3, cy - R * 0.62, R * 0.32, R * 0.18, '#ffffff', 0.2 + 0.6 * click);
     },
   },
   'Crystal',

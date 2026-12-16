@@ -1,5 +1,6 @@
-import { createCanvasLoader, alpha, clamp, easeInOutCubic, easeInOutSine, type LoaderMeta } from '../../lib';
+import { mix, createCanvasLoader, alpha, clamp, easeInOutCubic, easeInOutSine, type LoaderMeta } from '../../lib';
 import { win } from './_utils';
+import { INK, blob } from './_paint';
 
 const CYCLE = 3.5;
 const LINE_T = 0.5; // per written line (write + travel)
@@ -61,29 +62,63 @@ export const SigTurningPage = createCanvasLoader({ draw: (f) => {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, w);
 
+  const quad = (pts: P2[]) => {
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+    ctx.closePath();
+  };
+  // paper: lit outer edge, shaded gutter toward the spine, crisp thin edge
+  const paperFill = (from: P2, to: P2, dark: number) => {
+    const g = ctx.createLinearGradient(from[0], from[1], to[0], to[1]);
+    g.addColorStop(0, mix(color, INK, 0.42 + dark));
+    g.addColorStop(0.22, mix(color, INK, 0.12 + dark));
+    g.addColorStop(1, mix(color, '#ffffff', 0.25 - dark * 0.5));
+    return g;
+  };
   const flatPage = (side: number) => {
     const a = proj(0, H / 2, 0), b = proj(side, H / 2, 0), cc = proj(side, -H / 2, 0), d = proj(0, -H / 2, 0);
-    ctx.beginPath();
-    ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(cc[0], cc[1]); ctx.lineTo(d[0], d[1]); ctx.closePath();
-    ctx.fillStyle = alpha(color, 0.07);
+    quad([a, b, cc, d]);
+    ctx.fillStyle = paperFill(proj(0, 0, 0), proj(side, 0, 0), side < 0 ? 0.06 : 0);
     ctx.fill();
-    ctx.strokeStyle = alpha(color, 0.85);
-    ctx.lineWidth = lw;
+    ctx.strokeStyle = alpha(mix(color, '#ffffff', 0.5), 0.55);
+    ctx.lineWidth = lw * 0.45;
     ctx.stroke();
   };
-  // a page edge underneath each side (book thickness)
-  ctx.strokeStyle = alpha(color, 0.35);
-  ctx.lineWidth = lw;
-  for (const s of [-1, 1]) {
-    const p1 = proj(s, H / 2, -0.07), p2 = proj(s, -H / 2, -0.07), p3 = proj(0, -H / 2, -0.07);
-    ctx.beginPath(); ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]); ctx.stroke();
+  // soft contact shadow under the book
+  const base = proj(0, -H * 0.05, -0.12);
+  blob(ctx, base[0], base[1] + R * 0.1, R * 1.3, R * 0.42, '#000000', 0.55);
+  // hardcover: an accent slab just larger than the pages
+  const CV = 1.07, CH = H / 2 + 0.07, CZ = -0.11;
+  quad([proj(-CV, CH, CZ), proj(CV, CH, CZ), proj(CV, -CH, CZ), proj(-CV, -CH, CZ)]);
+  {
+    const p0 = proj(-CV, CH, CZ), p1 = proj(CV, -CH, CZ);
+    const g = ctx.createLinearGradient(p0[0], p0[1], p1[0], p1[1]);
+    g.addColorStop(0, mix(accent, '#ffffff', 0.25));
+    g.addColorStop(0.5, accent);
+    g.addColorStop(1, mix(accent, INK, 0.45));
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
+  // cover thickness along the near edge
+  quad([proj(-CV, -CH, CZ), proj(CV, -CH, CZ), proj(CV, -CH, CZ - 0.05), proj(-CV, -CH, CZ - 0.05)]);
+  ctx.fillStyle = mix(accent, INK, 0.55);
+  ctx.fill();
+  // page block thickness (stacked paper edge) on the near side
+  quad([proj(-1, -H / 2, 0), proj(1, -H / 2, 0), proj(1, -H / 2, CZ), proj(-1, -H / 2, CZ)]);
+  {
+    const p0 = proj(0, -H / 2, 0), p1 = proj(0, -H / 2, CZ);
+    const g = ctx.createLinearGradient(p0[0], p0[1], p1[0], p1[1]);
+    g.addColorStop(0, mix(color, INK, 0.15));
+    g.addColorStop(1, mix(color, INK, 0.5));
+    ctx.fillStyle = g;
+    ctx.fill();
   }
   flatPage(-1);
   flatPage(1);
 
   const textW = w * 0.034;
   // left page: previously written text (mirrored layout, quieter)
-  ctx.strokeStyle = alpha(color, 0.42);
+  ctx.strokeStyle = alpha(mix(color, INK, 0.62), 0.6);
   ctx.lineWidth = textW;
   for (let i = 0; i < NL; i++) {
     const a = proj(-(1 - U0 - LENS[i]), ROWS[i], 0), b = proj(-(1 - U0), ROWS[i], 0);
@@ -96,7 +131,7 @@ export const SigTurningPage = createCanvasLoader({ draw: (f) => {
   const lineDone = (i: number) => easeInOutSine(written(i));
 
   const drawFrontText = (on: (u: number, v: number) => P2, a: number) => {
-    ctx.strokeStyle = alpha(color, a);
+    ctx.strokeStyle = alpha(mix(accent, INK, 0.25), a);
     ctx.lineWidth = textW;
     for (let i = 0; i < NL; i++) {
       const q = lineDone(i);
@@ -163,13 +198,13 @@ export const SigTurningPage = createCanvasLoader({ draw: (f) => {
     ctx.fillStyle = '#000';
     ctx.fill();
     ctx.globalCompositeOperation = 'source-over';
-    // the page catches light as it stands up
-    ctx.fillStyle = alpha(color, 0.07 + 0.13 * lift);
+    // curled paper: shaded at the bend, catching light as it stands up
+    ctx.fillStyle = paperFill(top[0], top[K], front ? 0.08 * lift : 0.1 + 0.08 * lift);
     ctx.fill();
-    ctx.fillStyle = alpha(accent, 0.12 * lift);
+    ctx.fillStyle = alpha(accent, 0.1 * lift);
     ctx.fill();
-    ctx.strokeStyle = alpha(color, 0.85);
-    ctx.lineWidth = lw;
+    ctx.strokeStyle = alpha(mix(color, '#ffffff', 0.5), 0.6);
+    ctx.lineWidth = lw * 0.45;
     ctx.stroke();
     // accent on the moving free edge, with a glow
     const e1 = top[K], e2 = bot[K];
@@ -181,7 +216,7 @@ export const SigTurningPage = createCanvasLoader({ draw: (f) => {
     ctx.beginPath(); ctx.moveTo(e1[0], e1[1]); ctx.lineTo(e2[0], e2[1]); ctx.stroke();
     if (front) drawFrontText(onTurn, 0.9 - 0.3 * turn);
     else {
-      ctx.strokeStyle = alpha(color, 0.42);
+      ctx.strokeStyle = alpha(mix(color, INK, 0.62), 0.6);
       ctx.lineWidth = textW;
       for (let i = 0; i < NL; i++) {
         const a = onTurn(1 - U0 - LENS[i], ROWS[i]), b = onTurn(1 - U0, ROWS[i]);
@@ -193,8 +228,8 @@ export const SigTurningPage = createCanvasLoader({ draw: (f) => {
 
   // spine
   const s1 = proj(0, H / 2, 0), s2 = proj(0, -H / 2, 0);
-  ctx.strokeStyle = alpha(color, 0.95);
-  ctx.lineWidth = lw * 1.2;
+  ctx.strokeStyle = alpha(mix(color, INK, 0.55), 0.8);
+  ctx.lineWidth = lw * 0.8;
   ctx.beginPath(); ctx.moveTo(s1[0], s1[1]); ctx.lineTo(s2[0], s2[1]); ctx.stroke();
 } }, 'SigTurningPage');
 

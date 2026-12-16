@@ -1,5 +1,5 @@
-import { SvgLoader, useUid, fract, easeInOutSine, type LoaderMeta, type LoaderProps } from '../../lib';
-import { GooGlowFilter, attrs } from './_utils';
+import { SvgLoader, useUid, mix, fract, easeInOutSine, type LoaderMeta, type LoaderProps } from '../../lib';
+import { GooGlowFilter, ShadowBlur, attrs } from './_utils';
 
 const L = 2.2;
 const R = 12;
@@ -40,22 +40,35 @@ export function MercuryRun(props: LoaderProps) {
         attrs(svg.querySelector('[data-b]'), { cx: b.x, cy: TRACK - b.ry, rx: b.rx, ry: b.ry });
         const tr = bead(u - 0.03);
         attrs(svg.querySelector('[data-tr]'), { cx: tr.x, cy: TRACK - 4.8 });
+        attrs(svg.querySelector('[data-shd]'), { cx: b.x, rx: b.rx * 0.9 });
         attrs(svg.querySelector('[data-sp]'), { cx: b.x - b.rx * 0.32, cy: TRACK - b.ry * 1.45, rx: b.rx * 0.32, ry: b.ry * 0.2 });
       }}
     >
       {({ color, accent }) => (
         <>
           <defs>
-            <linearGradient id={gid} x1="0" y1="44" x2="0" y2="66" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor={color} />
-              <stop offset="0.55" stopColor={accent} />
+            <linearGradient id={gid} x1="0" y1={TRACK - 2 * R - 1} x2="0" y2={TRACK + 1} gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor="#ffffff" />
+              <stop offset="0.38" stopColor={color} />
+              <stop offset="0.62" stopColor={mix(accent, '#0a0614', 0.55)} />
+              <stop offset="0.85" stopColor={accent} />
               <stop offset="1" stopColor={color} />
             </linearGradient>
-            <GooGlowFilter id={fid} blur={2.2} sharp={22} shift={-9} glow={4} glowColor={accent} glowOpacity={0.5} />
+            <linearGradient id={`${gid}w`} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor={color} stopOpacity="0.95" />
+              <stop offset="1" stopColor={color} stopOpacity="0.45" />
+            </linearGradient>
+            <linearGradient id={`${gid}t`} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#000" stopOpacity="0.35" />
+              <stop offset="1" stopColor={color} stopOpacity="0.16" />
+            </linearGradient>
+            <GooGlowFilter id={fid} blur={2.2} sharp={22} shift={-9} glow={4} glowColor={accent} glowOpacity={0.5} bump={2} spec={1.3} rim={0.6} core={0.15} />
+            <ShadowBlur id={`${fid}s`} blur={1.4} />
           </defs>
-          <rect x={WL - 4} y={TRACK + 1.5} width={WR - WL + 8} height="3" rx="1.5" fill={color} opacity="0.3" />
-          <rect x={WL - 5} y="34" width="5" height={TRACK - 30} rx="2.5" fill={color} opacity="0.75" />
-          <rect x={WR} y="34" width="5" height={TRACK - 30} rx="2.5" fill={color} opacity="0.75" />
+          <rect x={WL - 4} y={TRACK - 1} width={WR - WL + 8} height="7" rx="3.5" fill={`url(#${gid}t)`} />
+          <ellipse data-shd="" cx="50" cy={TRACK + 1} rx={R} ry="1.6" fill="#000" opacity="0.4" filter={`url(#${fid}s)`} />
+          <rect x={WL - 6} y="34" width="6" height={TRACK - 30} rx="3" fill={`url(#${gid}w)`} />
+          <rect x={WR} y="34" width="6" height={TRACK - 30} rx="3" fill={`url(#${gid}w)`} />
           <g filter={`url(#${fid})`} fill={`url(#${gid})`}>
             <circle data-tr="" cx="50" cy={TRACK - 4.8} r="4.8" />
             <ellipse data-b="" cx="50" cy={TRACK - R} rx={R} ry={R} />

@@ -1,5 +1,5 @@
 import { SvgLoader, useUid, fract, type LoaderMeta, type LoaderProps } from '../../lib';
-import { GooGlowFilter, attrs, qa } from './_utils';
+import { GooGlowFilter, BodyStops, ShadowBlur, attrs, qa } from './_utils';
 
 const L = 1.7;
 const XS = [26.5, 42.2, 57.8, 73.5];
@@ -42,13 +42,13 @@ export function GooCradle(props: LoaderProps) {
       {({ color, accent }) => (
         <>
           <defs>
-            <linearGradient id={gid} x1="10" y1="0" x2="90" y2="0" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor={accent} />
-              <stop offset="0.5" stopColor={color} />
-              <stop offset="1" stopColor={accent} />
+            <linearGradient id={gid} x1="30" y1="30" x2="70" y2="72" gradientUnits="userSpaceOnUse">
+              <BodyStops color={color} accent={accent} light={0.4} />
             </linearGradient>
-            <GooGlowFilter id={fid} blur={2.8} sharp={22} shift={-9} glow={4} glowColor={accent} glowOpacity={0.45} />
+            <GooGlowFilter id={fid} blur={2.8} sharp={22} shift={-9} glow={4} glowColor={accent} glowOpacity={0.4} bump={2.4} />
+            <ShadowBlur id={`${fid}s`} blur={1.8} />
           </defs>
+          <ellipse cx="50" cy={Y + R + 6} rx="30" ry="2.2" fill="#000" opacity="0.38" filter={`url(#${fid}s)`} />
           <g filter={`url(#${fid})`} fill={`url(#${gid})`}>
             {XS.map((x, i) => (
               <ellipse key={i} data-b="" cx={x} cy={Y} rx={R} ry={R} />

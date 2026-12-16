@@ -3,7 +3,7 @@ import { tumblingCubeMeta } from './TumblingCube';
 import { geodesicBloomMeta } from './GeodesicBloom';
 import { doubleHelixMeta } from './DoubleHelix';
 import { coinFlipMeta } from './CoinFlip';
-import { mobiusLoopMeta } from './MobiusLoop';
+import { liquidCubeMeta } from './LiquidCube';
 import { crystalGemMeta } from './CrystalGem';
 import { flipTilesMeta } from './FlipTiles';
 import { cubeBloomMeta } from './CubeBloom';
@@ -18,7 +18,7 @@ export * from './TumblingCube';
 export * from './GeodesicBloom';
 export * from './DoubleHelix';
 export * from './CoinFlip';
-export * from './MobiusLoop';
+export * from './LiquidCube';
 export * from './CrystalGem';
 export * from './FlipTiles';
 export * from './CubeBloom';
@@ -35,7 +35,7 @@ export const pseudo3d: LoaderMeta[] = [
   geodesicBloomMeta,
   doubleHelixMeta,
   coinFlipMeta,
-  mobiusLoopMeta,
+  liquidCubeMeta,
   crystalGemMeta,
   flipTilesMeta,
   cubeBloomMeta,

@@ -11,7 +11,20 @@ export const DropRipple3D = createCanvasLoader(
       const f = fract(t / PERIOD);
       const cx = w / 2, sy = w * 0.66, maxR = w * 0.42;
       const ti = 0.32; // impact moment
-      // water surface disc
+      // water surface: a solid dark-glass pool with a lit back rim and a soft inner glow
+      const pool = ctx.createLinearGradient(cx, sy - maxR * TILT, cx, sy + maxR * TILT);
+      pool.addColorStop(0, alpha(mix(color, '#ffffff', 0.4), 0.16));
+      pool.addColorStop(0.5, alpha(accent, 0.1));
+      pool.addColorStop(1, alpha(color, 0.04));
+      ctx.fillStyle = pool;
+      ctx.beginPath();
+      ctx.ellipse(cx, sy, maxR * 1.02, maxR * 1.02 * TILT, 0, 0, TAU);
+      ctx.fill();
+      ctx.lineWidth = w * 0.016;
+      ctx.strokeStyle = alpha(mix(color, '#ffffff', 0.5), 0.22);
+      ctx.beginPath();
+      ctx.ellipse(cx, sy, maxR * 1.02, maxR * 1.02 * TILT, 0, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.stroke();
       glow(ctx, cx, sy, maxR * 1.05, accent, 0.16, 1, TILT);
       // rings from this impact and the tail of the previous one
       for (const age of [f - ti, f - ti + 1]) {
@@ -51,6 +64,14 @@ export const DropRipple3D = createCanvasLoader(
         g.addColorStop(1, mix(DARK, color, 0.35));
         ctx.fillStyle = g;
         ctx.fill();
+        // glassy specular on the drop
+        const hg = ctx.createRadialGradient(-dropR * 0.38, -dropR * 0.25, 0, -dropR * 0.38, -dropR * 0.25, dropR * 0.45);
+        hg.addColorStop(0, alpha('#ffffff', 0.9));
+        hg.addColorStop(1, alpha('#ffffff', 0));
+        ctx.fillStyle = hg;
+        ctx.beginPath();
+        ctx.arc(-dropR * 0.38, -dropR * 0.25, dropR * 0.45, 0, TAU);
+        ctx.fill();
         ctx.restore();
       } else {
         // signature: a rebound droplet springs up from the centre and falls back
@@ -61,7 +82,7 @@ export const DropRipple3D = createCanvasLoader(
           const r = dropR * 0.62 * (1 - 0.3 * b);
           const y = sy - hgt * w * 0.3 - r * 0.5;
           glow(ctx, cx, y, r * 3, accent, 0.4 * (1 - b));
-          ball(ctx, cx, y, r, color);
+          ball(ctx, cx, y, r, color, 1, accent);
         }
         // little crown dip at the impact point
         const dip = Math.exp(-u * 9);

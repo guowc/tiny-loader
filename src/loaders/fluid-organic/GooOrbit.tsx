@@ -1,5 +1,5 @@
 import { SvgLoader, useUid, fract, TAU, type LoaderMeta, type LoaderProps } from '../../lib';
-import { GooGlowFilter, attrs, qa } from './_utils';
+import { GooGlowFilter, BodyStops, attrs, qa } from './_utils';
 
 const L = 2.7;
 const N = 3;
@@ -28,11 +28,10 @@ export function GooOrbit(props: LoaderProps) {
       {({ color, accent }) => (
         <>
           <defs>
-            <radialGradient id={gid} cx="50" cy="45" r="42" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor={color} />
-              <stop offset="0.75" stopColor={accent} />
+            <radialGradient id={gid} cx="40" cy="36" r="56" gradientUnits="userSpaceOnUse">
+              <BodyStops color={color} accent={accent} light={0.45} />
             </radialGradient>
-            <GooGlowFilter id={fid} blur={3.2} sharp={22} shift={-9} glow={4.5} glowColor={accent} glowOpacity={0.5} />
+            <GooGlowFilter id={fid} blur={3.2} sharp={22} shift={-9} glow={4.5} glowColor={accent} glowOpacity={0.45} bump={2.8} />
           </defs>
           <g filter={`url(#${fid})`} fill={`url(#${gid})`}>
             <circle data-core="" cx="50" cy="50" r="13" />

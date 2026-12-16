@@ -1,5 +1,5 @@
-import { SvgLoader, useUid, fract, clamp, easeOutCubic, easeInOutSine, TAU, type LoaderMeta, type LoaderProps } from '../../lib';
-import { GlowFilter, attrs, closedSmoothPath, qa } from './_utils';
+import { SvgLoader, useUid, mix, fract, clamp, easeOutCubic, easeInOutSine, TAU, type LoaderMeta, type LoaderProps } from '../../lib';
+import { GlowFilter, GooGlowFilter, attrs, closedSmoothPath, qa } from './_utils';
 
 const L = 2.4;
 const N = 12; // outline points
@@ -43,18 +43,32 @@ export function BubblePop(props: LoaderProps) {
       {({ color, accent }) => (
         <>
           <defs>
-            <radialGradient id={gid} cx="0.4" cy="0.35" r="0.75">
-              <stop offset="0" stopColor={accent} stopOpacity="0.05" />
-              <stop offset="1" stopColor={accent} stopOpacity="0.4" />
+            {/* soap film: clear centre, iridescent colour gathering at the rim */}
+            <radialGradient id={gid} cx="0.42" cy="0.38" r="0.7">
+              <stop offset="0" stopColor={accent} stopOpacity="0.04" />
+              <stop offset="0.7" stopColor={accent} stopOpacity="0.22" />
+              <stop offset="1" stopColor={mix(accent, '#ffffff', 0.3)} stopOpacity="0.6" />
             </radialGradient>
-            <GlowFilter id={fid} glow={3.5} glowColor={accent} glowOpacity={0.6} />
+            <linearGradient id={`${gid}r`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor={color} stopOpacity="0.95" />
+              <stop offset="0.45" stopColor={mix(accent, '#ffffff', 0.35)} />
+              <stop offset="1" stopColor={accent} stopOpacity="0.8" />
+            </linearGradient>
+            <linearGradient id={`${gid}d`} x1="20" y1="20" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor={mix(accent, '#ffffff', 0.45)} />
+              <stop offset="1" stopColor={accent} />
+            </linearGradient>
+            <GlowFilter id={fid} glow={3.5} glowColor={accent} glowOpacity={0.5} spec={0.6} bump={1.2} shade={0.1} core={0} />
+            <GooGlowFilter id={`${fid}d`} blur={0.6} sharp={10} shift={-4} glow={2.5} glowColor={accent} glowOpacity={0.5} bump={1.2} core={0} />
           </defs>
           <g filter={`url(#${fid})`}>
-            <circle data-ring="" cx="50" cy="50" r={RMAX} fill="none" stroke={color} />
-            <path data-b="" fill={`url(#${gid})`} stroke={color} strokeLinejoin="round" />
+            <circle data-ring="" cx="50" cy="50" r={RMAX} fill="none" stroke={`url(#${gid}r)`} />
+            <path data-b="" fill={`url(#${gid})`} stroke={`url(#${gid}r)`} strokeLinejoin="round" />
             <ellipse data-hl="" cx="40" cy="40" rx="5" ry="3" fill="#fff" transform="rotate(-35 40 40)" />
+          </g>
+          <g filter={`url(#${fid}d)`} fill={`url(#${gid}d)`}>
             {Array.from({ length: D }, (_, i) => (
-              <circle key={i} data-d="" cx="50" cy="50" r="0" fill={i % 2 ? accent : color} />
+              <circle key={i} data-d="" cx="50" cy="50" r="0" />
             ))}
           </g>
         </>

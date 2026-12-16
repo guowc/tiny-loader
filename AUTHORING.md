@@ -2,7 +2,7 @@
 
 Project root: `/workspace/projects/2fb6bafe-b379-4554-8452-a5f3968fd8da/ai-loaders` (React 19 + TS + Vite).
 Read `src/lib/*.ts(x)` first, then the two reference loaders:
-- Canvas: `src/loaders/ai-thinking/NeuralPulse.tsx`
+- Canvas: `src/loaders/ai-thinking/BreathingOrb.tsx`
 - SVG: `src/loaders/rings-progress/GradientArc.tsx`
 
 ## Quality bar (this is the whole point)

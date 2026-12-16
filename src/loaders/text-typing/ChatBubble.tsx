@@ -1,5 +1,6 @@
 import { createCanvasLoader, alpha, mix, fract, lerp, clamp, smoothstep, easeInOutCubic, type LoaderMeta } from '../../lib';
-import { glow, pillPath } from './_utils';
+import { glow } from './_utils';
+import { contact, slab, sphere } from './_material';
 
 const P = 4.2;
 const LINES = [0.82, 0.66, 0.4];
@@ -14,21 +15,40 @@ export const ChatBubble = createCanvasLoader(
       const open = easeInOutCubic(smoothstep(0.28, 0.44, p)) * (1 - easeInOutCubic(smoothstep(0.82, 0.97, p)));
       const bw = lerp(42, 76, open) * u, bh = lerp(24, 48, open) * u;
       const bx = cx - bw / 2, by = cy - bh / 2;
-      // soft glow + bubble
+      // soft glow, contact shadow, glass bubble
       glow(ctx, cx, cy, bw * 0.75, accent, 0.16 + 0.06 * open);
-      ctx.fillStyle = mix(color, accent, 0.35, 0.09);
-      ctx.strokeStyle = alpha(color, 0.32);
-      ctx.lineWidth = 1.8 * u;
-      ctx.beginPath();
-      ctx.roundRect(bx, by, bw, bh, Math.min(bh / 2, 12 * u));
-      ctx.fill();
-      ctx.stroke();
-      // thought-tail
-      for (const [ox, oy, r] of [[4.5, 4.2, 2.6], [0.5, 9.2, 1.6]] as const) {
+      contact(ctx, cx + 2 * u, by + bh + 4 * u, bw * 0.48, 3.5 * u, 0.4);
+      const glass = (x: number, y: number, ww: number, hh: number, rr: number) => {
+        const g = ctx.createLinearGradient(x, y, x + ww * 0.3, y + hh);
+        g.addColorStop(0, mix(color, accent, 0.25, 0.22));
+        g.addColorStop(1, mix(accent, '#000000', 0.4, 0.3));
+        ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(bx + ox * u + 4 * u * open, by + bh + oy * u, r * u, 0, Math.PI * 2);
+        ctx.roundRect(x, y, ww, hh, rr);
         ctx.fill();
+        // top sheen
+        const s = ctx.createLinearGradient(0, y, 0, y + hh * 0.5);
+        s.addColorStop(0, 'rgba(255,255,255,0.14)');
+        s.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = s;
+        ctx.beginPath();
+        ctx.roundRect(x, y, ww, hh * 0.5, [rr, rr, 0, 0]);
+        ctx.fill();
+        // rim: bright top edge, fading to a faint lower edge
+        const e = ctx.createLinearGradient(0, y, 0, y + hh);
+        e.addColorStop(0, alpha('#ffffff', 0.55));
+        e.addColorStop(0.5, alpha(color, 0.14));
+        e.addColorStop(1, alpha(color, 0.22));
+        ctx.strokeStyle = e;
+        ctx.lineWidth = 1.5 * u;
+        ctx.beginPath();
+        ctx.roundRect(x + 0.75 * u, y + 0.75 * u, ww - 1.5 * u, hh - 1.5 * u, Math.max(0, rr - 0.75 * u));
         ctx.stroke();
+      };
+      glass(bx, by, bw, bh, Math.min(bh / 2, 12 * u));
+      // thought-tail
+      for (const [ox, oy, r] of [[4.5, 4.2, 2.8], [0.5, 9.2, 1.8]] as const) {
+        sphere(ctx, bx + ox * u + 4 * u * open, by + bh + oy * u, r * u, mix(color, accent, 0.35), { a: 0.75, spec: 0.5 });
       }
       // dots -> lines
       const r = 3.6 * u;
@@ -45,16 +65,11 @@ export const ChatBubble = createCanvasLoader(
         const len = 2 * r + grow * Math.max(0, maxW * LINES[i] - 2 * r);
         const live = Math.sin(Math.PI * clamp(grow)) ;
         const a = 0.45 + 0.55 * Math.max(hop * closed, open);
-        ctx.fillStyle = alpha(color, a * 0.9);
-        pillPath(ctx, x - r, y - r, len, 2 * r);
-        ctx.fill();
+        slab(ctx, x - r, y - r, len, 2 * r, r, color, { a: a * 0.95, spec: 0.35, light: 0.3, dark: 0.3 });
         if (live > 0.02) {
           const tx = x - r + len - r;
           glow(ctx, tx, y, 8 * u, accent, 0.55 * live);
-          ctx.fillStyle = mix(color, accent, 0.9, live);
-          ctx.beginPath();
-          ctx.arc(tx, y, r, 0, Math.PI * 2);
-          ctx.fill();
+          sphere(ctx, tx, y, r, mix(color, accent, 0.9), { a: live, spec: 0.6 });
         }
         if (hop * closed > 0.05) glow(ctx, x, y, 7 * u, accent, 0.35 * hop * closed);
       }

@@ -1,68 +1,56 @@
-import { SvgLoader, useUid, TAU, lerp, fract, easeInOutCubic, type LoaderMeta, type LoaderProps } from '../../lib';
-import { polyRadius, easeOutBack, win, nodes, attrs } from './_utils';
+import { createCanvasLoader, TAU, lerp, fract, easeInOutCubic, type LoaderMeta } from '../../lib';
+import { polyRadius, easeOutBack, win } from './_utils';
+import { contactShadow, glossy, glow } from './_material';
 
-const N = 96;
+const N = 72;
 const STAGE = 1.15;
 // circle → triangle → square → circle; size factors equalise visual weight
 const SHAPES: [number, number][] = [[0, 0.86], [3, 1.12], [4, 0.98]];
 
-/** One bold shape snaps circle → triangle → square with a springy twist each beat. */
-export function ShapeShifter(props: LoaderProps) {
-  const glow = useUid('ss-glow');
-  const grad = useUid('ss-grad');
-  return (
-    <SvgLoader
-      {...props}
-      onFrame={(t, _dt, svg) => {
-        const s = t / STAGE;
-        const k = Math.floor(s);
-        const p = fract(s);
-        const m = easeInOutCubic(win(p, 0.3, 0.55));
-        const spin = easeOutBack(win(p, 0.28, 0.66), 2.2);
-        const [ka, sa] = SHAPES[k % 3];
-        const [kb, sb] = SHAPES[(k + 1) % 3];
-        const rot = (k + spin) * (TAU / 3);
-        // squash on landing
-        const land = Math.sin(Math.PI * win(p, 0.62, 0.38)) * (1 - win(p, 0.62, 0.38));
-        const sx = 1 + 0.06 * land, sy = 1 - 0.06 * land;
-        let d = '';
+/** One glossy gel shape snaps circle → triangle → square with a springy twist each beat. */
+export const ShapeShifter = createCanvasLoader(
+  {
+    draw: ({ ctx, t, w, accent }) => {
+      const sc = w / 100;
+      const s = t / STAGE;
+      const k = Math.floor(s);
+      const p = fract(s);
+      const m = easeInOutCubic(win(p, 0.3, 0.55));
+      const spin = easeOutBack(win(p, 0.28, 0.66), 2.2);
+      const [ka, sa] = SHAPES[k % 3];
+      const [kb, sb] = SHAPES[(k + 1) % 3];
+      const rot = (k + spin) * (TAU / 3);
+      const lp = win(p, 0.62, 0.38);
+      const land = Math.sin(Math.PI * lp) * (1 - lp);
+      const sx = 1 + 0.07 * land, sy = 1 - 0.07 * land;
+      const cx = 50 * sc, cy = 47 * sc, Rr = 30 * sc;
+      contactShadow(ctx, cx, 88 * sc, 26 * sc * sx, 4.5 * sc, 0.32);
+      glow(ctx, cx, cy, 44 * sc, accent, 0.18 + 0.2 * Math.sin(Math.PI * m));
+      const build = () => {
+        ctx.beginPath();
         for (let i = 0; i < N; i++) {
           const th = (i / N) * TAU;
-          const r = 34 * lerp(polyRadius(ka, th) * sa, polyRadius(kb, th) * sb, m);
-          const x = Math.cos(th + rot) * r * sx, y = Math.sin(th + rot) * r * sy;
-          d += `${i ? 'L' : 'M'}${(50 + x).toFixed(2)} ${(52 + y).toFixed(2)}`;
+          const r = Rr * lerp(polyRadius(ka, th) * sa, polyRadius(kb, th) * sb, m);
+          const x = cx + Math.cos(th + rot) * r * sx, y = cy + Rr * (1 - sy) + Math.sin(th + rot) * r * sy;
+          if (i) ctx.lineTo(x, y);
+          else ctx.moveTo(x, y);
         }
-        d += 'Z';
-        nodes(svg, 'p').forEach((n) => n.setAttribute('d', d));
-        attrs(nodes(svg, 'g')[0], { 'stroke-opacity': 0.35 + 0.4 * Math.sin(Math.PI * m) });
-      }}
-    >
-      {({ color, accent }) => (
-        <>
-          <defs>
-            <filter id={glow} x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="3" />
-            </filter>
-            <linearGradient id={grad} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor={accent} stopOpacity="0.5" />
-              <stop offset="1" stopColor={accent} stopOpacity="0.08" />
-            </linearGradient>
-          </defs>
-          <path data-p="" data-g="" fill="none" stroke={accent} strokeWidth="7" filter={`url(#${glow})`} strokeLinejoin="round" />
-          <path data-p="" fill={`url(#${grad})`} stroke={color} strokeWidth="3.2" strokeLinejoin="round" />
-        </>
-      )}
-    </SvgLoader>
-  );
-}
+        ctx.closePath();
+      };
+      ctx.lineJoin = 'round';
+      glossy(ctx, build, cx - Rr, cy - Rr, 2 * Rr, 2 * Rr, accent, { spec: 0.55, rim: 0.55, depth: 0.42, lift: 0.4 });
+    },
+  },
+  'ShapeShifter',
+);
 
 export const shapeShifterMeta: LoaderMeta = {
   id: 'geo-shape-shifter',
   name: 'Shape Shifter',
   category: 'geometric-morph',
-  renderer: 'svg',
+  renderer: 'canvas',
   dimension: '2d',
-  description: 'One bold shape snaps from circle to triangle to square with a springy twist each beat.',
+  description: 'One glossy gel shape snaps from circle to triangle to square with a springy twist each beat.',
   tags: ['morph', 'polygon', 'circle', 'overshoot'],
   component: ShapeShifter,
 };

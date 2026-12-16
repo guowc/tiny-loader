@@ -1,5 +1,5 @@
-import { createCanvasLoader, alpha, mix, clamp, smoothstep, easeInOutCubic, easeOutCubic, TAU, type LoaderMeta } from '../../lib';
-import { glow } from './_utils';
+import { createCanvasLoader, mix, clamp, smoothstep, easeInOutCubic, easeOutCubic, TAU, type LoaderMeta } from '../../lib';
+import { glow, tile, well } from './_utils';
 
 const N = 5;
 const C = 2.3;
@@ -27,20 +27,14 @@ export const GridBlockDrop = createCanvasLoader(
       // ghost grid
       for (let j = 0; j < N; j++)
         for (let i = 0; i < N; i++) {
-          ctx.fillStyle = alpha(color, 0.12);
-          ctx.beginPath();
-          ctx.arc(ox + i * step, oy + j * step, 1.7 * u, 0, TAU);
-          ctx.fill();
+          well(ctx, ox + i * step, oy + j * step, cell * 0.9, cell * 0.9, rr, color, 0.07);
         }
       if (flash > 0.01) glow(ctx, w / 2, oy + 3.5 * step, 40 * u, accent, 0.4 * flash);
-      const block = (i: number, rowF: number, fill: string, scale = 1) => {
+      const block = (i: number, rowF: number, fill: string, a: number, scale = 1) => {
         if (scale <= 0.01) return;
         const x = ox + i * step, y = oy + rowF * step + thud;
         const s = cell * scale;
-        ctx.fillStyle = fill;
-        ctx.beginPath();
-        ctx.roundRect(x - s / 2, y - s / 2, s, s, rr * scale);
-        ctx.fill();
+        tile(ctx, x, y, s, s, rr * scale, fill, { a, shadow: 0.7 });
       };
       for (const r of [3, 4]) {
         for (let i = 0; i < N; i++) {
@@ -50,10 +44,10 @@ export const GridBlockDrop = createCanvasLoader(
           const sc = 1 + 0.15 * Math.sin(Math.PI * clamp(cl * 1.6)) - cl * 1.15;
           if (isGap) {
             if (q < 0.42 || !landed) continue;
-            block(i, r, mix(accent, '#ffffff', 0.5 * flash, 0.95), Math.max(0, sc));
+            block(i, r, mix(accent, '#ffffff', 0.4 * flash), 0.97, Math.max(0, sc));
           } else {
             const a = rise * (1 - cl);
-            block(i, r + (1 - rise) * 2, mix(color, accent, lit * 0.7, (0.5 + 0.45 * flash) * a + 0.0001), Math.max(0, sc));
+            block(i, r + (1 - rise) * 2, mix(mix(color, '#000000', 0.3), accent, lit * 0.75), (0.65 + 0.35 * flash) * a, Math.max(0, sc));
           }
         }
       }
@@ -62,7 +56,7 @@ export const GridBlockDrop = createCanvasLoader(
         const a = smoothstep(0, 0.3, fq);
         glow(ctx, ox + (gap + 0.5) * step, oy + (pieceRow + 0.5) * step, 18 * u, accent, 0.45 * a);
         for (const [di, dj] of [[0, 0], [1, 0], [0, 1], [1, 1]])
-          if (pieceRow + dj > -0.6) block(gap + di, pieceRow + dj, alpha(accent, a * clamp(pieceRow + dj + 0.6)));
+          if (pieceRow + dj > -0.6) block(gap + di, pieceRow + dj, accent, a * clamp(pieceRow + dj + 0.6));
       }
     },
   },

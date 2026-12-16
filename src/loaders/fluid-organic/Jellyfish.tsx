@@ -1,4 +1,5 @@
-import { SvgLoader, useUid, easeOutCubic, easeInOutSine, fract, TAU, type LoaderMeta, type LoaderProps } from '../../lib';
+import { GlowFilter } from './_utils';
+import { SvgLoader, useUid, mix, easeOutCubic, easeInOutSine, fract, TAU, type LoaderMeta, type LoaderProps } from '../../lib';
 
 const PERIOD = 2;
 const TENT = [-0.7, -0.24, 0.24, 0.7];
@@ -57,30 +58,35 @@ export function Jellyfish(props: LoaderProps) {
       {({ color, accent }) => (
         <>
           <defs>
-            <radialGradient id={`${id}-b`} cx="0.5" cy="0.85" r="0.9">
-              <stop offset="0" stopColor={accent} stopOpacity="0.95" />
-              <stop offset="0.7" stopColor={color} stopOpacity="0.8" />
-              <stop offset="1" stopColor={color} stopOpacity="0.9" />
+            <radialGradient id={`${id}-b`} cx="0.42" cy="0.3" r="0.85">
+              <stop offset="0" stopColor={color} stopOpacity="0.95" />
+              <stop offset="0.2" stopColor={mix(accent, '#ffffff', 0.5)} stopOpacity="0.92" />
+              <stop offset="0.55" stopColor={accent} stopOpacity="0.88" />
+              <stop offset="1" stopColor={mix(accent, '#0a0614', 0.35)} stopOpacity="0.92" />
             </radialGradient>
+            <GlowFilter id={`${id}-f`} glow={4} glowColor={accent} glowOpacity={0.45} bump={3} core={0.4} rim={0.55} />
             <radialGradient id={`${id}-g`}>
               <stop offset="0" stopColor={accent} stopOpacity="0.35" />
               <stop offset="1" stopColor={accent} stopOpacity="0" />
             </radialGradient>
             <linearGradient id={`${id}-t`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor={color} stopOpacity="0.9" />
+              <stop offset="0" stopColor={mix(accent, '#ffffff', 0.35)} stopOpacity="0.95" />
+              <stop offset="0.5" stopColor={accent} stopOpacity="0.7" />
               <stop offset="1" stopColor={accent} stopOpacity="0" />
             </linearGradient>
           </defs>
           <ellipse data-glow="" cx="50" cy="30" rx="30" ry="22" fill={`url(#${id}-g)`} />
           <g fill="none" strokeLinecap="round" stroke={`url(#${id}-t)`}>
             {TENT.map((_, i) => (
-              <path key={i} data-t="" strokeWidth="2.8" />
+              <path key={i} data-t="" strokeWidth="3.6" />
             ))}
-            <path data-t="" strokeWidth="3.6" stroke={accent} strokeOpacity={0.7} />
-            <path data-t="" strokeWidth="3.6" stroke={accent} strokeOpacity={0.7} />
+            <path data-t="" strokeWidth="5" stroke={mix(accent, '#ffffff', 0.2)} strokeOpacity={0.8} />
+            <path data-t="" strokeWidth="5" stroke={mix(accent, '#ffffff', 0.2)} strokeOpacity={0.8} />
           </g>
-          <path data-bell="" fill={`url(#${id}-b)`} />
-          <path data-inner="" fill="none" stroke="#fff" strokeOpacity={0.4} strokeWidth="2" strokeLinecap="round" />
+          <g filter={`url(#${id}-f)`}>
+            <path data-bell="" fill={`url(#${id}-b)`} />
+          </g>
+          <path data-inner="" fill="none" stroke="#fff" strokeOpacity={0.3} strokeWidth="2.4" strokeLinecap="round" />
         </>
       )}
     </SvgLoader>

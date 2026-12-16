@@ -1,5 +1,5 @@
-import { createCanvasLoader, mix, fract, clamp, smoothstep, easeInOutCubic, TAU, type LoaderMeta } from '../../lib';
-import { backOut, glow } from './_utils';
+import { createCanvasLoader, mix, fract, clamp, smoothstep, easeInOutCubic, type LoaderMeta } from '../../lib';
+import { backOut, glow, sphere } from './_utils';
 
 const N = 4;
 const C = 2.8;
@@ -20,23 +20,20 @@ export const GridGather = createCanvasLoader(
       const beat = core * (1 + 0.12 * Math.sin(clamp((p - 0.38) / 0.16) * Math.PI));
       glow(ctx, cx, cy, 34 * u, accent, 0.12 + 0.3 * core);
       const ca = Math.cos(ang), sa = Math.sin(ang);
-      const r0 = 3.6 * u;
+      const r0 = 4.1 * u;
       const travel = Math.sin(Math.PI * clamp(p / 0.38)) + Math.sin(Math.PI * clamp((p - 0.52) / 0.32));
       for (let j = 0; j < N; j++)
         for (let i = 0; i < N; i++) {
           const gx = (i - (N - 1) / 2) * step, gy = (j - (N - 1) / 2) * step;
           const x = cx + (gx * ca - gy * sa) * m, y = cy + (gx * sa + gy * ca) * m;
           const a = 1 - core * 0.85;
-          ctx.fillStyle = mix(color, accent, clamp(travel * 0.6), (0.55 + 0.45 * clamp(travel)) * a);
-          ctx.beginPath();
-          ctx.arc(x, y, r0, 0, TAU);
-          ctx.fill();
+          const tv = clamp(travel);
+          if (tv > 0.2) glow(ctx, x, y, r0 * 2.6, accent, 0.25 * tv * a);
+          sphere(ctx, x, y, r0 * (1 + 0.12 * tv), mix(mix(color, '#000000', 0.25), accent, clamp(travel * 0.7)), (0.7 + 0.3 * tv) * a);
         }
       if (beat > 0.01) {
-        ctx.fillStyle = mix(accent, '#ffffff', 0.15, Math.min(1, beat * 1.1));
-        ctx.beginPath();
-        ctx.arc(cx, cy, 11 * u * beat, 0, TAU);
-        ctx.fill();
+        glow(ctx, cx, cy, 22 * u * beat, accent, 0.5 * beat);
+        sphere(ctx, cx, cy, 13 * u * beat, accent, Math.min(1, beat * 1.1));
       }
     },
   },

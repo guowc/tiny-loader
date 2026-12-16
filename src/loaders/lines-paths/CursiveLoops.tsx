@@ -1,59 +1,39 @@
-import { createCanvasLoader, alpha, mix, TAU, type LoaderMeta } from '../../lib';
+import { createCanvasLoader, alpha, clamp, TAU, type LoaderMeta } from '../../lib';
+import { drawBall, drawTube, makeTube, palette, type Tube } from './_utils';
 
 const N = 90;
-const TAIL = 2.4; // seconds of ink visible
+const TAIL = 1.6; // seconds of ink visible
 
-/** A pen circles in place over scrolling paper, writing an endless line of cursive loops. */
-export const CursiveLoops = createCanvasLoader<{ px: Float32Array; py: Float32Array }>(
+/** A glossy pen tip circles over scrolling paper, laying a fat tapered tube of cursive loops. */
+export const CursiveLoops = createCanvasLoader<{ tb: Tube }>(
   {
-    init: () => ({ px: new Float32Array(N + 1), py: new Float32Array(N + 1) }),
+    init: () => ({ tb: makeTube(N) }),
     draw: ({ ctx, t, w, h, color, accent }, s) => {
-      const om = TAU / 0.85; // loop rate
+      const pal = palette(color, accent);
+      const om = TAU / 0.9; // loop rate
       const v = w * 0.24; // paper speed
-      const x0 = w * 0.68, cy = h * 0.5;
-      // paper-space curve, written at param tau; screen x scrolls left by v*(t - tau)
-      const at = (tau: number, i: number) => {
-        const B = w * 0.14 * (1 + 0.18 * Math.sin(tau * 0.9));
-        s.px[i] = x0 - v * (t - tau) - B * Math.sin(om * tau);
-        s.py[i] = cy - B * Math.cos(om * tau) * 0.95;
-      };
-      for (let i = 0; i <= N; i++) at(t - TAIL * (1 - i / N), i);
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      const lw = Math.max(1.2, w * 0.03);
-      for (let pass = 0; pass < 2; pass++) {
-        for (let i = 0; i < N; i++) {
-          const k = (i + 1) / N; // 1 at the pen
-          const fadeX = Math.min(1, Math.max(0, (s.px[i] - w * 0.06) / (w * 0.22)));
-          const a = Math.pow(k, 1.1) * fadeX;
-          if (a < 0.01) continue;
-          ctx.beginPath();
-          ctx.moveTo(s.px[i], s.py[i]);
-          ctx.lineTo(s.px[i + 1], s.py[i + 1]);
-          if (pass === 0) {
-            if (k < 0.55) continue;
-            ctx.strokeStyle = alpha(accent, 0.3 * a);
-            ctx.lineWidth = lw * 3;
-          } else {
-            ctx.strokeStyle = mix(color, accent, Math.pow(k, 3), a);
-            ctx.lineWidth = lw * (0.55 + 0.45 * k);
-          }
-          ctx.stroke();
-        }
+      const x0 = w * 0.66, cy = h * 0.5;
+      const tb = s.tb;
+      for (let i = 0; i < N; i++) {
+        const tau = t - TAIL * (1 - i / (N - 1));
+        const B = w * 0.13 * (1 + 0.15 * Math.sin(tau * 0.9));
+        tb.xs[i] = x0 - v * (t - tau) - B * Math.sin(om * tau);
+        tb.ys[i] = cy - B * Math.cos(om * tau) * 0.95;
+        const k = i / (N - 1);
+        // tapers to nothing as it scrolls toward the left edge, full at the pen
+        const fadeX = clamp((tb.xs[i] - w * 0.12) / (w * 0.3));
+        tb.ws[i] = w * (0.03 + 0.05 * Math.pow(k, 0.7) * (0.3 + 0.7 * fadeX));
       }
-      // pen tip
-      const hx = s.px[N], hy = s.py[N];
-      const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, w * 0.1);
-      g.addColorStop(0, alpha(accent, 0.6));
+      tb.n = N;
+      drawTube(ctx, tb, w, h, pal, { shadow: w * 0.06, shadowAlpha: 0.25, glow: 0.35, spec: 0.6 });
+      const hx = tb.xs[N - 1], hy = tb.ys[N - 1];
+      const gr = w * 0.15;
+      const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, gr);
+      g.addColorStop(0, alpha(accent, 0.45));
       g.addColorStop(1, alpha(accent, 0));
       ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(hx, hy, w * 0.1, 0, TAU);
-      ctx.fill();
-      ctx.fillStyle = mix(accent, '#ffffff', 0.4);
-      ctx.beginPath();
-      ctx.arc(hx, hy, lw * 0.9, 0, TAU);
-      ctx.fill();
+      ctx.fillRect(hx - gr, hy - gr, gr * 2, gr * 2);
+      drawBall(ctx, hx, hy, w * 0.055, pal, {});
     },
   },
   'CursiveLoops',
@@ -65,7 +45,7 @@ export const cursiveLoopsMeta: LoaderMeta = {
   category: 'lines-paths',
   renderer: 'canvas',
   dimension: '2d',
-  description: 'A pen circles over scrolling paper, writing an endless line of cursive loops.',
-  tags: ['pen', 'handwriting', 'loops', 'cursive', 'stroke'],
+  description: 'A glossy pen tip circles over scrolling paper, laying a fat tapered tube of cursive loops.',
+  tags: ['pen', 'handwriting', 'loops', 'cursive', 'tube'],
   component: CursiveLoops,
 };

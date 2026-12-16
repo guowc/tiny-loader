@@ -1,43 +1,43 @@
 import type { LoaderMeta } from '../../lib';
 import { infinitySnakeMeta } from './InfinitySnake';
 import { ribbonTwistMeta } from './RibbonTwist';
-import { trefoilDrawMeta } from './TrefoilDraw';
-import { spiralDrawMeta } from './SpiralDraw';
+import { ribbonBowMeta } from './RibbonBow';
+import { glossyWormMeta } from './GlossyWorm';
 import { cursiveLoopsMeta } from './CursiveLoops';
-import { jumpRopeMeta } from './JumpRope';
+import { ribbonUnrollMeta } from './RibbonUnroll';
 import { foldingLineMeta } from './FoldingLine';
-import { bendingReedsMeta } from './BendingReeds';
-import { threeStrandBraidMeta } from './ThreeStrandBraid';
-import { chartLineDrawMeta } from './ChartLineDraw';
-import { nodeLinkMeta } from './NodeLink';
+import { swingCordMeta } from './SwingCord';
+import { candyStripeTubeMeta } from './CandyStripeTube';
+import { rubberSlingshotMeta } from './RubberSlingshot';
+import { elasticTetherMeta } from './ElasticTether';
 import { hopTrailMeta } from './HopTrail';
-import { penToolCurveMeta } from './PenToolCurve';
+import { paintSwooshMeta } from './PaintSwoosh';
 export * from './InfinitySnake';
 export * from './RibbonTwist';
-export * from './TrefoilDraw';
-export * from './SpiralDraw';
+export * from './RibbonBow';
+export * from './GlossyWorm';
 export * from './CursiveLoops';
-export * from './JumpRope';
+export * from './RibbonUnroll';
 export * from './FoldingLine';
-export * from './BendingReeds';
-export * from './ThreeStrandBraid';
-export * from './ChartLineDraw';
-export * from './NodeLink';
+export * from './SwingCord';
+export * from './CandyStripeTube';
+export * from './RubberSlingshot';
+export * from './ElasticTether';
 export * from './HopTrail';
-export * from './PenToolCurve';
+export * from './PaintSwoosh';
 
 export const linesPaths: LoaderMeta[] = [
   infinitySnakeMeta,
   ribbonTwistMeta,
-  trefoilDrawMeta,
-  spiralDrawMeta,
+  ribbonBowMeta,
+  glossyWormMeta,
   cursiveLoopsMeta,
-  jumpRopeMeta,
+  ribbonUnrollMeta,
   foldingLineMeta,
-  bendingReedsMeta,
-  threeStrandBraidMeta,
-  chartLineDrawMeta,
-  nodeLinkMeta,
+  swingCordMeta,
+  candyStripeTubeMeta,
+  rubberSlingshotMeta,
+  elasticTetherMeta,
   hopTrailMeta,
-  penToolCurveMeta,
+  paintSwooshMeta,
 ];

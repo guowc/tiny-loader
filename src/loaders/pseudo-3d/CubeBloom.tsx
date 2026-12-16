@@ -1,5 +1,5 @@
 import { createCanvasLoader, clamp, easeInOutCubic, fract, mix, type LoaderMeta, type Vec3 } from '../../lib';
-import { ball, drawFaces, glow, rotAxis, spring, type Face } from './_solid';
+import { ball, drawFaces, glow, rotAxis, shadow, spring, type Face } from './_solid';
 import { rotXYZ } from './_utils';
 
 const PERIOD = 3.6;
@@ -23,7 +23,7 @@ export const CubeBloom = createCanvasLoader(
       const view = (p: Vec3) => rotXYZ(rotXYZ(p, 0, ay), 0.5, 0);
       const H = 0.8; // half size
       const faces: Face[] = [];
-      const shell = mix('#000', color, 0.35);
+      const shell = mix(mix('#000', color, 0.35), accent, 0.25);
       for (const s of SIDES) {
         // side quad in local coords: hinge on the bottom edge (y = +H)
         const u: Vec3 = [s.ax[0], 0, s.ax[2]];
@@ -55,6 +55,7 @@ export const CubeBloom = createCanvasLoader(
       const k = 4 / (4 + core[2]);
       const back = faces.filter((q) => q.p.reduce((a, p) => a + p[2], 0) / q.p.length > core[2]);
       const front = faces.filter((q) => !back.includes(q));
+      shadow(ctx, cx, w * 0.86, R * (1.6 + 0.9 * open), R * 0.34, 0.45 - 0.15 * open);
       glow(ctx, cx, w * 0.86, R * 1.3, accent, 0.18 + 0.25 * open, 1, 0.22);
       drawFaces(ctx, back, cx, cy, R, 4, { lw: Math.max(0.6, w * 0.008), edge: color, amb: 0.42 });
       const x = cx + core[0] * R * k, y = cy + core[1] * R * k;

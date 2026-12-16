@@ -1,5 +1,6 @@
 import { SvgLoader, useUid, fract, clamp, easeInOutCubic, type LoaderMeta, type LoaderProps } from '../../lib';
 import { attrs, easeOutBack, nodes, win } from './_utils';
+import { MatDefs, url, useMat } from './_mat';
 
 const P = 2.8;
 const N = 128;
@@ -24,6 +25,7 @@ export function SparkBloom(props: LoaderProps) {
   const shine = useUid('spb-shine');
   const blur = useUid('spb-blur');
   const halo = useUid('spb-halo');
+  const m = useMat('spb');
   return (
     <SvgLoader
       {...props}
@@ -45,6 +47,9 @@ export function SparkBloom(props: LoaderProps) {
         const sx = nodes(svg, 'fx')[0];
         attrs(sx, { rx: 8 + 38 * fl, ry: 1.6 + 0.8 * fl, opacity: fl * 0.9 });
         attrs(nodes(svg, 'fy')[0], { rx: 1.6 + 0.8 * fl, ry: 6 + 24 * fl, opacity: fl * 0.7 });
+        // glossy hotspot rides the upper-left lobe; floor shadow tightens as it blooms
+        attrs(nodes(svg, 'sp')[0], { cx: 50 - R * 0.28, cy: 50 - R * 0.3, rx: 3 + R * 0.12, ry: 2 + R * 0.08 });
+        attrs(nodes(svg, 'fs')[0], { rx: 10 + R * 0.45, opacity: 0.75 - 0.25 * clamp(m) });
         attrs(nodes(svg, 'gn')[0], { r: 1 + 3.2 * fl + 1.2 * clamp(m), opacity: 0.4 + 0.6 * Math.max(fl, clamp(m) * 0.6) });
       }}
     >
@@ -56,10 +61,16 @@ export function SparkBloom(props: LoaderProps) {
               <stop offset="0.55" stopColor={accent} />
               <stop offset="1" stopColor={accent} stopOpacity="0.85" />
             </linearGradient>
-            <radialGradient id={shine} cx="50" cy="50" r="24" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#fff" stopOpacity="0.75" />
+            <radialGradient id={shine} cx="44" cy="42" r="26" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor="#fff" stopOpacity="0.55" />
+              <stop offset="0.5" stopColor="#fff" stopOpacity="0.08" />
               <stop offset="1" stopColor="#fff" stopOpacity="0" />
             </radialGradient>
+            <radialGradient id={m.drop + 'f'}>
+              <stop offset="0" stopColor="#000" stopOpacity="0.55" />
+              <stop offset="1" stopColor="#000" stopOpacity="0" />
+            </radialGradient>
+            <MatDefs m={m} />
             <radialGradient id={halo}>
               <stop offset="0" stopColor={accent} stopOpacity="0.45" />
               <stop offset="1" stopColor={accent} stopOpacity="0" />
@@ -68,12 +79,16 @@ export function SparkBloom(props: LoaderProps) {
               <feGaussianBlur stdDeviation="3" />
             </filter>
           </defs>
+          <ellipse data-fs="" cx="50" cy="90" rx="18" ry="3.2" fill={`url(#${m.drop}f)`} />
           <circle data-ha="" cx="50" cy="50" r="30" fill={`url(#${halo})`} />
           <path data-sh="" data-gl="" fill={accent} filter={`url(#${blur})`} />
           <ellipse data-fx="" cx="50" cy="50" fill={accent} filter={`url(#${blur})`} />
           <ellipse data-fy="" cx="50" cy="50" fill={accent} filter={`url(#${blur})`} />
-          <path data-sh="" fill={`url(#${fill})`} />
+          <path data-sh="" fill={`url(#${fill})`} filter={url(m.drop)} />
+          <path data-sh="" fill={url(m.shade)} />
           <path data-sh="" fill={`url(#${shine})`} />
+          <path data-sh="" fill="none" stroke={url(m.rim)} strokeWidth="1.3" strokeLinejoin="round" />
+          <ellipse data-sp="" cx="40" cy="40" rx="4" ry="2.5" fill={url(m.hl)} />
           <circle data-gn="" cx="50" cy="50" r="2" fill="#fff" />
         </>
       )}

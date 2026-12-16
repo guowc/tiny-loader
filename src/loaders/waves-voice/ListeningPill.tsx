@@ -9,55 +9,87 @@ const easeOutBack = (x: number) => {
   return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
 };
 
-/** A resting dot springs open into a glowing pill of live voice bars, then folds back to a dot. */
+/** A glossy resting bead springs open into a glass pill of live voice bars, then folds back to a bead. */
 export function ListeningPill(props: LoaderProps) {
-  const grad = useUid('lpg');
-  const blur = useUid('lpb');
+  const shade = useUid('lps');
+  const rim = useUid('lpr');
+  const spec = useUid('lph');
+  const bar = useUid('lpb');
+  const blur = useUid('lpf');
   return (
     <SvgLoader
       {...props}
       onFrame={(t, _dt, svg) => {
         const p = fract(t / P);
         const open = p < 0.6 ? easeOutBack(clamp((p - 0.04) / 0.3)) : 1 - easeInOutCubic(clamp((p - 0.66) / 0.24));
-        const W = H + 52 * open;
+        const breathe = 0.5 + 0.5 * Math.sin(t * 5);
+        const vis = smoothstep(0.35, 0.8, open);
+        // closed: a slightly smaller breathing bead; open: the full pill
+        const hh0 = H * (0.72 + 0.28 * clamp(open * 2) + 0.04 * breathe * (1 - vis));
+        const W = hh0 + 52 * open;
+        const y = 50 - hh0 / 2;
         svg.querySelectorAll<SVGRectElement>('[data-pill]').forEach((r) => {
           r.setAttribute('x', `${50 - W / 2}`);
           r.setAttribute('width', `${W}`);
+          r.setAttribute('y', `${y}`);
+          r.setAttribute('height', `${hh0}`);
+          r.setAttribute('rx', `${hh0 / 2}`);
         });
-        const k = Math.max(0, W - H) / 52;
-        const vis = smoothstep(0.35, 0.8, open);
+        const sp = svg.querySelector('[data-spec]')!;
+        const sw = Math.max(0, W - hh0 * 0.9);
+        sp.setAttribute('x', `${50 - sw / 2}`);
+        sp.setAttribute('width', `${sw}`);
+        sp.setAttribute('y', `${y + hh0 * 0.1}`);
+        sp.setAttribute('height', `${hh0 * 0.24}`);
+        sp.setAttribute('rx', `${hh0 * 0.12}`);
+        sp.setAttribute('opacity', `${clamp((sw - 4) / 12)}`);
+        const k = Math.max(0, W - hh0) / 52;
         svg.querySelectorAll<SVGRectElement>('[data-b]').forEach((b, i) => {
           const lv = clamp(0.5 + 0.9 * noise2(t * 3.1 + i * 1.9, i * 7.3), 0.12, 1);
-          const hh = 5 + 15 * lv * vis;
-          b.setAttribute('x', `${50 + OFF[i] * k - 2.25}`);
-          b.setAttribute('y', `${50 - hh / 2}`);
-          b.setAttribute('height', `${hh}`);
+          const bh = 5 + 15 * lv * vis;
+          b.setAttribute('x', `${50 + OFF[i] * k - 2.4}`);
+          b.setAttribute('y', `${50 - bh / 2}`);
+          b.setAttribute('height', `${bh}`);
           b.setAttribute('opacity', `${vis}`);
         });
-        const breathe = 0.5 + 0.5 * Math.sin(t * 5);
-        const dot = svg.querySelector('[data-dot]')!;
-        dot.setAttribute('r', `${(4.5 + 1.2 * breathe) * (1 - vis)}`);
-        svg.querySelector('[data-glow]')!.setAttribute('opacity', `${0.45 + 0.4 * open}`);
+        svg.querySelector('[data-glow]')!.setAttribute('opacity', `${0.4 + 0.35 * open + 0.15 * breathe}`);
       }}
     >
       {({ color, accent }) => (
         <>
           <defs>
-            <linearGradient id={grad} x1="0" x2="1">
-              <stop offset="0" stopColor={accent} stopOpacity="0.55" />
-              <stop offset="0.5" stopColor={accent} stopOpacity="0.2" />
-              <stop offset="1" stopColor={accent} stopOpacity="0.55" />
+            <linearGradient id={shade} x1="0" y1="0" x2="0.3" y2="1">
+              <stop offset="0" stopColor="#ffffff" stopOpacity="0.4" />
+              <stop offset="0.45" stopColor="#ffffff" stopOpacity="0" />
+              <stop offset="1" stopColor="#000000" stopOpacity="0.38" />
+            </linearGradient>
+            <linearGradient id={rim} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffffff" stopOpacity="0.7" />
+              <stop offset="0.5" stopColor="#ffffff" stopOpacity="0.08" />
+              <stop offset="1" stopColor="#ffffff" stopOpacity="0.25" />
+            </linearGradient>
+            <linearGradient id={spec} x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#ffffff" stopOpacity="0" />
+              <stop offset="0.25" stopColor="#ffffff" stopOpacity="0.5" />
+              <stop offset="0.75" stopColor="#ffffff" stopOpacity="0.25" />
+              <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id={bar} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#ffffff" />
+              <stop offset="1" stopColor={color} />
             </linearGradient>
             <filter id={blur} x="-50%" y="-100%" width="200%" height="300%">
-              <feGaussianBlur stdDeviation="4" />
+              <feGaussianBlur stdDeviation="4.5" />
             </filter>
           </defs>
-          <rect data-pill="" data-glow="" y={50 - H / 2} height={H} rx={H / 2} fill={accent} filter={`url(#${blur})`} />
-          <rect data-pill="" y={50 - H / 2} height={H} rx={H / 2} fill={`url(#${grad})`} stroke={color} strokeWidth="2.6" />
+          <rect data-pill="" data-glow="" fill={accent} filter={`url(#${blur})`} />
+          <rect data-pill="" fill={accent} />
+          <rect data-pill="" fill={`url(#${shade})`} />
+          <rect data-spec="" fill={`url(#${spec})`} />
+          <rect data-pill="" fill="none" stroke={`url(#${rim})`} strokeWidth="1.4" />
           {OFF.map((_, i) => (
-            <rect key={i} data-b="" width="4.5" rx="2.25" fill={color} />
+            <rect key={i} data-b="" width="4.8" rx="2.4" fill={`url(#${bar})`} />
           ))}
-          <circle data-dot="" cx="50" cy="50" fill={color} />
         </>
       )}
     </SvgLoader>
@@ -70,7 +102,7 @@ export const listeningPillMeta: LoaderMeta = {
   category: 'waves-voice',
   renderer: 'svg',
   dimension: '2d',
-  description: 'A resting dot springs open into a pill of live voice bars, then folds back.',
-  tags: ['pill', 'island', 'voice', 'morph', 'assistant'],
+  description: 'A glossy bead springs open into a glass pill of live voice bars, then folds back.',
+  tags: ['pill', 'island', 'voice', 'morph', 'glossy'],
   component: ListeningPill,
 };

@@ -9,7 +9,6 @@ import { gridMatrix } from './grid-matrix';
 import { linesPaths } from './lines-paths';
 import { fluidOrganic } from './fluid-organic';
 import { ringsProgress } from './rings-progress';
-import { generative } from './generative';
 import { signature } from './signature';
 export * from './ai-thinking';
 export * from './orbit-particles';
@@ -21,7 +20,6 @@ export * from './grid-matrix';
 export * from './lines-paths';
 export * from './fluid-organic';
 export * from './rings-progress';
-export * from './generative';
 export * from './signature';
 export * from './categories';
 
@@ -37,5 +35,4 @@ export const loaders: LoaderMeta[] = [
   ...linesPaths,
   ...fluidOrganic,
   ...ringsProgress,
-  ...generative,
 ];

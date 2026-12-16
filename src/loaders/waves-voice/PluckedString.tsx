@@ -1,4 +1,5 @@
 import { createCanvasLoader, alpha, mix, clamp, fract, smoothstep, easeInOutCubic, TAU, type LoaderMeta } from '../../lib';
+import { shadow, sphere } from './_utils';
 
 const P = 2.8;
 const REL = 0.34; // release point in the cycle
@@ -53,16 +54,24 @@ export const PluckedString = createCanvasLoader<{ ys: Float32Array; amp: Float32
       ctx.lineWidth = w * 0.075;
       ctx.stroke();
       path();
-      ctx.strokeStyle = mix(color, accent, 0.65 * tint);
-      ctx.lineWidth = Math.max(1.2, w * 0.026);
+      ctx.strokeStyle = mix(mix(color, '#000000', 0.15), accent, 0.65 * tint);
+      ctx.lineWidth = Math.max(1.4, w * 0.032);
+      ctx.stroke();
+      // rim light riding the top of the string
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) {
+        const x = x0 + (i / N) * W, y = cy + s.ys[i] * D - w * 0.008;
+        if (i) ctx.lineTo(x, y);
+        else ctx.moveTo(x, y);
+      }
+      ctx.strokeStyle = alpha('#ffffff', 0.35);
+      ctx.lineWidth = Math.max(0.5, w * 0.009);
       ctx.stroke();
 
-      // pegs
-      ctx.fillStyle = color;
+      // glossy pegs
       for (const x of [x0, x0 + W]) {
-        ctx.beginPath();
-        ctx.arc(x, cy, Math.max(1.2, w * 0.03), 0, TAU);
-        ctx.fill();
+        shadow(ctx, x + w * 0.01, cy + w * 0.03, w * 0.05, w * 0.03, 0.4);
+        sphere(ctx, x, cy, Math.max(1.4, w * 0.042), color);
       }
       // fingertip: grips while pulling, springs away after release
       const away = p < REL ? 0 : clamp(tau / 0.22);
@@ -77,10 +86,7 @@ export const PluckedString = createCanvasLoader<{ ys: Float32Array; amp: Float32
         ctx.beginPath();
         ctx.arc(fx, fy, w * 0.12, 0, TAU);
         ctx.fill();
-        ctx.fillStyle = alpha(mix(accent, '#ffffff', 0.3), fa);
-        ctx.beginPath();
-        ctx.arc(fx, fy, Math.max(1.2, w * 0.036), 0, TAU);
-        ctx.fill();
+        sphere(ctx, fx, fy, Math.max(1.4, w * 0.045), accent, { a: fa });
       }
     },
   },

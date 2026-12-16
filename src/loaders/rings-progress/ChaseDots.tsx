@@ -1,53 +1,43 @@
-import { SvgLoader, useUid, easeInOutCubic, fract, TAU, type LoaderMeta, type LoaderProps } from '../../lib';
-import { attrs, q } from './_utils';
+import { createCanvasLoader, easeInOutCubic, fract, mix, TAU, type LoaderMeta } from '../../lib';
+import { glow, groove, sphere } from './_material';
 
-const N = 5, R = 35, P = 2.0, DELAY = 0.085;
-const SIZES = [6.4, 5.8, 5.2, 4.6, 4.0];
+const N = 5, P = 2.0, DELAY = 0.085;
+const SIZES = [0.068, 0.062, 0.056, 0.05, 0.044];
 
-/** Five dots chase around a circle, bunching at the top and fanning out as they accelerate. */
-export function ChaseDots(props: LoaderProps) {
-  const halo = useUid('chase-halo');
-  return (
-    <SvgLoader
-      {...props}
-      onFrame={(t, _dt, svg) => {
-        const dots = q(svg, 'd');
-        for (let i = 0; i < N; i++) {
-          const u = fract((t - i * DELAY) / P);
-          const e = 0.25 * u + 0.75 * easeInOutCubic(u);
-          const a = e * TAU - Math.PI / 2;
-          const x = 50 + Math.cos(a) * R, y = 50 + Math.sin(a) * R;
-          attrs(dots[N - 1 - i], { cx: x, cy: y }); // DOM order is reversed so the lead dot paints on top
-          if (i === 0) attrs(q(svg, 'h')[0], { cx: x, cy: y });
-        }
-      }}
-    >
-      {({ color, accent }) => (
-        <>
-          <defs>
-            <radialGradient id={halo}>
-              <stop offset="0" stopColor={accent} stopOpacity={0.7} />
-              <stop offset="1" stopColor={accent} stopOpacity={0} />
-            </radialGradient>
-          </defs>
-          <circle cx="50" cy="50" r={R} fill="none" stroke={color} strokeOpacity={0.07} strokeWidth="5" />
-          <circle data-h="" r="16" fill={`url(#${halo})`} />
-          {SIZES.map((s, i) => (
-            <circle key={i} data-d="" r={s} fill={i === 0 ? accent : color} fillOpacity={i === 0 ? 1 : 1 - i * 0.16} />
-          )).reverse()}
-        </>
-      )}
-    </SvgLoader>
-  );
-}
+/** Five glossy beads chase around a groove, bunching at the top and fanning out as they accelerate. */
+export const ChaseDots = createCanvasLoader(
+  {
+    draw: ({ ctx, t, w, color, accent }) => {
+      const cx = w / 2, cy = w / 2, R = w * 0.35;
+      groove(ctx, cx, cy, R, w * 0.13, color, 0.09);
+      const pos: [number, number, number][] = [];
+      for (let i = 0; i < N; i++) {
+        const u = fract((t - i * DELAY) / P);
+        const e = 0.25 * u + 0.75 * easeInOutCubic(u);
+        // speed for the lead glow (derivative of the eased position)
+        const a = e * TAU - Math.PI / 2;
+        pos.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R, u]);
+      }
+      const sp = 0.5 - 0.5 * Math.cos(TAU * pos[0][2]);
+      glow(ctx, pos[0][0], pos[0][1], w * (0.17 + 0.05 * sp), accent, 0.55 + 0.2 * sp);
+      for (let i = N - 1; i >= 0; i--) {
+        const [x, y] = pos[i];
+        ctx.globalAlpha = 1 - i * 0.12;
+        sphere(ctx, x, y, w * SIZES[i], i === 0 ? accent : mix(color, accent, 0.12 * (N - i)), 0.7);
+      }
+      ctx.globalAlpha = 1;
+    },
+  },
+  'ChaseDots',
+);
 
 export const chaseDotsMeta: LoaderMeta = {
   id: 'chase-dots',
   name: 'Chase Dots',
   category: 'rings-progress',
-  renderer: 'svg',
+  renderer: 'canvas',
   dimension: '2d',
-  description: 'Five dots chase around a circle, bunching up and fanning out as they accelerate.',
+  description: 'Five glossy beads chase around a soft groove, bunching up and fanning out as they accelerate.',
   tags: ['spinner', 'dots', 'chase', 'easing'],
   component: ChaseDots,
 };

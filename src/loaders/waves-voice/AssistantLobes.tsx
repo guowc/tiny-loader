@@ -38,15 +38,29 @@ export const AssistantLobes = createCanvasLoader(
         g.addColorStop(1, alpha(L.col, 0.05));
         ctx.fillStyle = g;
         ctx.fill();
+        // glossy rim along the lobe's upper contour
+        ctx.beginPath();
+        for (let i = 0; i <= N; i++) {
+          const u = i / N;
+          const z = (u - L.c) / L.s;
+          const y = amp * Math.exp(-z * z) * Math.sin(Math.PI * u);
+          const x = x0 + u * W;
+          if (i) ctx.lineTo(x, cy - y);
+          else ctx.moveTo(x, cy - y);
+        }
+        ctx.strokeStyle = mix(L.col, '#ffffff', 0.6, 0.35 * L.op);
+        ctx.lineWidth = Math.max(0.6, w * 0.01);
+        ctx.stroke();
       }
+      ctx.globalCompositeOperation = 'source-over';
       ctx.globalCompositeOperation = 'source-over';
       // crisp core line, fading to the edges
       const lg = ctx.createLinearGradient(x0, 0, x0 + W, 0);
       lg.addColorStop(0, alpha(color, 0));
-      lg.addColorStop(0.5, alpha(color, 0.95));
+      lg.addColorStop(0.5, mix(color, '#ffffff', 0.5, 1));
       lg.addColorStop(1, alpha(color, 0));
       ctx.strokeStyle = lg;
-      ctx.lineWidth = Math.max(1, w * 0.018);
+      ctx.lineWidth = Math.max(1.2, w * 0.022);
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(x0, cy);

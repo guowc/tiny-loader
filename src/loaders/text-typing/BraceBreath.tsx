@@ -1,5 +1,6 @@
 import { createCanvasLoader, alpha, mix, fract, clamp, lerp, smoothstep, easeInOutCubic, type LoaderMeta } from '../../lib';
-import { backOut, glow, pillPath } from './_utils';
+import { backOut, glow } from './_utils';
+import { shade, slab, tint } from './_material';
 
 const P = 2.6;
 
@@ -31,10 +32,27 @@ export const BraceBreath = createCanvasLoader(
       glow(ctx, cx, cy, half * 1.4, accent, 0.12 + 0.12 * open);
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = 5 * u;
-      ctx.strokeStyle = alpha(color, 0.92);
-      brace(ctx, cx - half, cy, H, 7 * u, 1);
-      brace(ctx, cx + half, cy, H, 7 * u, -1);
+      const both = (ox = 0, oy = 0) => {
+        brace(ctx, cx - half + ox, cy + oy, H, 7 * u, 1);
+        brace(ctx, cx + half + ox, cy + oy, H, 7 * u, -1);
+      };
+      // tube: drop shadow + diagonal body gradient + offset specular line toward the light
+      const dpr = ctx.getTransform().a;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.45)';
+      ctx.shadowBlur = 5 * u * dpr;
+      ctx.shadowOffsetY = 2.6 * u * dpr;
+      ctx.lineWidth = 5.6 * u;
+      const bg = ctx.createLinearGradient(cx - half, cy - H / 2, cx + half * 0.6, cy + H / 2);
+      bg.addColorStop(0, tint(color, 0.4));
+      bg.addColorStop(0.5, color);
+      bg.addColorStop(1, shade(color, 0.4));
+      ctx.strokeStyle = bg;
+      both();
+      ctx.restore();
+      ctx.lineWidth = 1.5 * u;
+      ctx.strokeStyle = alpha('#ffffff', 0.5);
+      both(-1.1 * u, -0.9 * u);
       // inner code line: a dot that stretches into a line
       const r = 3.4 * u;
       const grow = easeInOutCubic(smoothstep(0.1, 0.5, p)) * (1 - easeInOutCubic(smoothstep(0.6, 0.86, p)));
@@ -42,11 +60,9 @@ export const BraceBreath = createCanvasLoader(
       const len = 2 * r + grow * Math.max(0, span - 2 * r);
       const x0 = cx - len / 2;
       const hot = 1 - grow * 0.65;
-      ctx.fillStyle = mix(color, accent, 0.25 + 0.75 * hot);
-      pillPath(ctx, x0, cy - r, len, 2 * r);
-      ctx.fill();
       const pulse = 0.5 + 0.5 * Math.cos(p * Math.PI * 2);
       glow(ctx, cx, cy, 9 * u + len * 0.4, accent, 0.25 + 0.25 * pulse * hot);
+      slab(ctx, x0, cy - r, len, 2 * r, r, mix(color, accent, 0.25 + 0.75 * hot), { spec: 0.45, light: 0.35, dark: 0.3 });
     },
   },
   'BraceBreath',

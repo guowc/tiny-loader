@@ -1,5 +1,5 @@
 import { SvgLoader, useUid, fract, clamp, easeInOutSine, smoothstep, type LoaderMeta, type LoaderProps } from '../../lib';
-import { GooGlowFilter, attrs, closedSmoothPath, qa, springTo } from './_utils';
+import { GooGlowFilter, BodyStops, ShadowBlur, attrs, closedSmoothPath, qa, springTo } from './_utils';
 
 const L = 2;
 const BASE = 80;
@@ -42,13 +42,13 @@ export function SlimeBuddy(props: LoaderProps) {
       {({ color, accent }) => (
         <>
           <defs>
-            <linearGradient id={gid} x1="0" y1="35" x2="0" y2="82" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor={color} />
-              <stop offset="1" stopColor={accent} />
+            <linearGradient id={gid} x1="28" y1="34" x2="72" y2="84" gradientUnits="userSpaceOnUse">
+              <BodyStops color={color} accent={accent} light={0.45} dark={0.35} />
             </linearGradient>
-            <GooGlowFilter id={fid} blur={0.8} sharp={12} shift={-5} glow={4} glowColor={accent} glowOpacity={0.55} />
+            <GooGlowFilter id={fid} blur={0.8} sharp={12} shift={-5} glow={4} glowColor={accent} glowOpacity={0.45} bump={3.4} core={0.4} />
+            <ShadowBlur id={`${fid}s`} blur={1.8} />
           </defs>
-          <ellipse data-sh="" cx="50" cy={BASE + 2.5} rx="30" ry="3" fill={accent} opacity="0.35" />
+          <ellipse data-sh="" cx="50" cy={BASE + 2.5} rx="30" ry="3" fill="#000" opacity="0.45" filter={`url(#${fid}s)`} />
           <path data-body="" fill={`url(#${gid})`} filter={`url(#${fid})`} />
           <ellipse data-hl="" cx="38" cy="47" rx="5" ry="3" fill="#fff" fillOpacity="0.5" transform="rotate(-30 38 47)" />
           <ellipse data-eye="" cx="42" cy="58" rx="3.2" ry="4.6" fill="#15151d" />

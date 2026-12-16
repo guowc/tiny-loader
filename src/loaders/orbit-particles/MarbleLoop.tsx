@@ -1,5 +1,5 @@
-import { createCanvasLoader, alpha, mix, TAU, type LoaderMeta } from '../../lib';
-import { disc, glow, trail } from './_utils';
+import { createCanvasLoader, mix, TAU, type LoaderMeta } from '../../lib';
+import { band, glow, shadow, sphere, trail } from './_utils';
 
 const P = 1.9;
 const A = 0.72; // how much gravity slows the marble over the top
@@ -20,16 +20,12 @@ export const MarbleLoop = createCanvasLoader<undefined>(
       };
       const speed = (1 + A * Math.cos((TAU * t) / P)) / (1 + A); // 0..1
 
-      // groove
-      ctx.strokeStyle = alpha(color, 0.07);
-      ctx.lineWidth = w * 0.07;
+      // recessed groove: solid band with a shaded inner wall
+      band(ctx, cx, cy, R, w * 0.11, color, 0.13);
+      ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+      ctx.lineWidth = w * 0.035;
       ctx.beginPath();
-      ctx.arc(cx, cy, R, 0, TAU);
-      ctx.stroke();
-      ctx.strokeStyle = alpha(color, 0.16);
-      ctx.lineWidth = w * 0.012;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R + w * 0.035, 0, TAU);
+      ctx.arc(cx, cy, R - w * 0.03, 0, TAU);
       ctx.stroke();
 
       trail(ctx, pos, t, 0.2, w * 0.075, mix(color, accent, 0.4 + 0.5 * speed), color, 26, 0.35 + 0.45 * speed);
@@ -37,15 +33,15 @@ export const MarbleLoop = createCanvasLoader<undefined>(
       const a = th(t) + Math.PI / 2;
       glow(ctx, x, y, w * (0.12 + 0.05 * speed), accent, 0.3 + 0.4 * speed);
       // marble stretches along the groove at speed, pressed outward at the bottom
-      const r = w * 0.058;
+      const r = w * 0.066;
+      // contact shadow pressed into the outer wall
+      shadow(ctx, cx + Math.cos(a) * (R + r * 0.45), cy + Math.sin(a) * (R + r * 0.45), r * 1.2, r * 1.2, 0.3 + 0.15 * speed);
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(a + Math.PI / 2);
       ctx.scale(1 + 0.22 * speed, 1 - 0.14 * speed);
-      const g = ctx.createRadialGradient(-r * 0.3, -r * 0.35, 0, 0, 0, r);
-      g.addColorStop(0, '#ffffff');
-      g.addColorStop(1, mix(color, accent, 0.25 + 0.4 * speed));
-      disc(ctx, 0, 0, r, g);
+      ctx.rotate(-(a + Math.PI / 2)); // keep the light fixed top-left
+      sphere(ctx, 0, 0, r, mix(color, accent, 0.35 + 0.55 * speed));
       ctx.restore();
     },
   },

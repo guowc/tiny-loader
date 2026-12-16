@@ -1,5 +1,5 @@
-import { createCanvasLoader, alpha, mix, fract, clamp, easeInOutCubic, type LoaderMeta } from '../../lib';
-import { glow } from './_utils';
+import { createCanvasLoader, mix, fract, clamp, easeInOutCubic, type LoaderMeta } from '../../lib';
+import { glow, tile, contactShadow } from './_utils';
 
 const COLS = 6, ROWS = 4;
 const PERIOD = 1.9;
@@ -23,20 +23,21 @@ export const GridDominoWave = createCanvasLoader(
       const sx = 11.5 * u, sy = 19 * u, L = 13 * u;
       const ox = w / 2 - ((COLS - 1) * sx) / 2;
       const oy = h / 2 - ((ROWS - 1) * sy) / 2 + L / 2;
-      ctx.lineCap = 'round';
-      ctx.lineWidth = 4.2 * u;
+      const BW = 5 * u;
       for (let j = 0; j < ROWS; j++)
         for (let i = 0; i < COLS; i++) {
           const a = tilt(fract(t / PERIOD - i * 0.075 - j * 0.05));
           const v = clamp(Math.abs(a) / MAX);
           const bx = ox + i * sx, by = oy + j * sy;
           const tx = bx + Math.sin(a) * L, ty = by - Math.cos(a) * L;
-          if (v > 0.2) glow(ctx, tx, ty, 7 * u, accent, 0.45 * v);
-          ctx.strokeStyle = v > 0.02 ? mix(color, accent, v, 0.4 + 0.6 * v) : alpha(color, 0.4);
-          ctx.beginPath();
-          ctx.moveTo(bx, by);
-          ctx.lineTo(tx, ty);
-          ctx.stroke();
+          if (v > 0.2) glow(ctx, tx, ty, 8 * u, accent, 0.45 * v);
+          // shadow cast to the right as it tips
+          contactShadow(ctx, bx + Math.sin(a) * L * 0.5, by + 1.6 * u, 3.2 * u + Math.abs(Math.sin(a)) * L * 0.45, 1.3 * u, 0.5);
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(a);
+          tile(ctx, 0, -L / 2, BW, L + BW, BW / 2, mix(mix(color, '#000000', 0.3), accent, v), { a: 0.6 + 0.4 * v, shadow: 0, gloss: 0.7 + 0.5 * v });
+          ctx.restore();
         }
     },
   },

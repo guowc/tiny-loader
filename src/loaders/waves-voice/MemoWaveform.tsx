@@ -1,4 +1,5 @@
-import { createCanvasLoader, alpha, mix, clamp, noise2, smoothstep, TAU, type LoaderMeta } from '../../lib';
+import { createCanvasLoader, mix, clamp, noise2, smoothstep, type LoaderMeta } from '../../lib';
+import { glow, pill } from './_utils';
 
 const SPACING = 0.092; // in w
 const RATE = 4.5; // bars per second
@@ -27,30 +28,16 @@ export const MemoWaveform = createCanvasLoader(
         const near = Math.exp(-Math.pow((x - cx) / (sp * 0.9), 2));
         const hh = h * (0.04 + 0.27 * v) * (1 + 0.28 * near);
         const played = x < cx;
-        ctx.strokeStyle = played
-          ? mix(accent, color, 0.15 * (1 - near), edge * (0.9 + 0.1 * near))
-          : alpha(color, edge * (0.35 + 0.6 * near));
-        ctx.beginPath();
-        ctx.moveTo(x, cy - hh);
-        ctx.lineTo(x, cy + hh);
-        ctx.stroke();
+        const base = played ? mix(accent, color, 0.15 * (1 - near)) : color;
+        const op = played ? edge * (0.9 + 0.1 * near) : edge * (0.35 + 0.6 * near);
+        pill(ctx, x - bw / 2, cy - hh - bw / 2, bw, hh * 2 + bw, base, { a: op });
       }
-      // playhead
-      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, w * 0.2);
-      g.addColorStop(0, alpha(accent, 0.3));
-      g.addColorStop(1, alpha(accent, 0));
-      ctx.fillStyle = g;
-      ctx.fillRect(cx - w * 0.2, cy - w * 0.2, w * 0.4, w * 0.4);
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(cx, cy - h * 0.36, Math.max(1, w * 0.025), 0, TAU);
-      ctx.fill();
-      ctx.strokeStyle = alpha(color, 0.85);
-      ctx.lineWidth = Math.max(0.8, w * 0.012);
-      ctx.beginPath();
-      ctx.moveTo(cx, cy - h * 0.36);
-      ctx.lineTo(cx, cy + h * 0.36);
-      ctx.stroke();
+      // playhead: soft bloom, a solid rounded stem and a glossy knob
+      glow(ctx, cx, cy, w * 0.22, accent, 0.3);
+      const sw = Math.max(1.2, w * 0.02);
+      pill(ctx, cx - sw / 2, cy - h * 0.36, sw, h * 0.72, color, { sheen: 0.3 });
+      const kr = Math.max(1.5, w * 0.034);
+      pill(ctx, cx - kr, cy - h * 0.36 - kr, kr * 2, kr * 2, mix(color, accent, 0.2));
     },
   },
   'MemoWaveform',

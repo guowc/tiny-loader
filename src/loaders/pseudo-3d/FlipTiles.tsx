@@ -1,5 +1,5 @@
 import { createCanvasLoader, clamp, mix, type LoaderMeta, type Vec3 } from '../../lib';
-import { box, drawFaces, glow, proj, rotAxis, spring, type Face } from './_solid';
+import { box, drawFaces, glow, proj, rotAxis, shadow, spring, type Face } from './_solid';
 import { rotXYZ } from './_utils';
 
 const PERIOD = 1.9;
@@ -37,8 +37,9 @@ export const FlipTiles = createCanvasLoader(
             glows.push([c[0], c[1], lift]);
           }
         }
+      shadow(ctx, cx, cy + R * 0.42, R * 1.35, R * 0.62, 0.4);
       for (const [x, y, l] of glows) glow(ctx, x, y, R * 0.55, accent, l * 0.7);
-      drawFaces(ctx, faces, cx, cy, R, 4, { lw: Math.max(0.5, w * 0.006) });
+      drawFaces(ctx, faces, cx, cy, R, 4, { lw: Math.max(0.5, w * 0.006), spec: 0.6 });
     },
   },
   'FlipTiles',

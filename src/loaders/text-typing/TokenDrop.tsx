@@ -1,5 +1,6 @@
-import { createCanvasLoader, alpha, mix, smoothstep, easeInOutCubic, type LoaderMeta } from '../../lib';
-import { glow, pillPath } from './_utils';
+import { createCanvasLoader, mix, smoothstep, easeInOutCubic, type LoaderMeta } from '../../lib';
+import { glow } from './_utils';
+import { contact, groove, slab } from './_material';
 
 const C = 2.7;
 const WS = [19, 12, 23, 14];
@@ -19,10 +20,9 @@ export const TokenDrop = createCanvasLoader(
       const send = easeInOutCubic(smoothstep(1.95, 2.45, tt));
       const lift = send * 16 * u;
       const fadeOut = 1 - send;
-      // baseline
-      ctx.fillStyle = alpha(color, 0.14);
-      pillPath(ctx, 50 * u - (total / 2 + 4) * u, cy + (TH / 2 + 4) * u, (total + 8) * u, 1.6 * u);
-      ctx.fill();
+      // shelf: a solid recessed groove the tokens land on
+      const shelfY = cy + (TH / 2 + 1.5) * u;
+      groove(ctx, 50 * u - (total / 2 + 5) * u, shelfY, (total + 10) * u, 5 * u, 2.5 * u, color, 0.13);
       let x = 50 * u - (total / 2) * u;
       WS.forEach((ww, i) => {
         const W = ww * u;
@@ -51,10 +51,16 @@ export const TokenDrop = createCanvasLoader(
         const fresh = lt < FALL ? 1 : landed;
         const cxw = x + W / 2;
         const ww2 = W * sx, hh = TH * u * sy;
+        // contact shadow on the shelf: tightens and darkens as the token nears
+        const near = 1 - Math.min(1, (cy - (y + lift)) / (36 * u));
+        contact(ctx, cxw, shelfY + 1 * u, (W / 2) * (0.6 + 0.45 * near), 2.4 * u, 0.4 * near * a);
         if (landed > 0.01) glow(ctx, cxw, y, W * 0.9, accent, 0.45 * landed * a);
-        ctx.fillStyle = mix(color, accent, fresh * 0.9, a * (0.7 + 0.3 * fresh));
-        pillPath(ctx, cxw - ww2 / 2, y + (TH * u) / 2 - hh, ww2, hh);
-        ctx.fill();
+        slab(ctx, cxw - ww2 / 2, y + (TH * u) / 2 - hh, ww2, hh, Math.min(hh, ww2) / 2, mix(color, accent, fresh * 0.9), {
+          a: a * (0.8 + 0.2 * fresh),
+          spec: 0.35,
+          light: 0.3,
+          dark: 0.3,
+        });
         x += W + GAP * u;
       });
     },

@@ -6,7 +6,7 @@ import { elasticBarMeta } from './ElasticBar';
 import { activityRingMeta } from './ActivityRing';
 import { triArcMergeMeta } from './TriArcMerge';
 import { chaseDotsMeta } from './ChaseDots';
-import { cascadeArcsMeta } from './CascadeArcs';
+import { liquidDonutMeta } from './LiquidDonut';
 import { ratchetArcMeta } from './RatchetArc';
 import { clockHandsMeta } from './ClockHands';
 import { hopRingMeta } from './HopRing';
@@ -20,7 +20,7 @@ export * from './ElasticBar';
 export * from './ActivityRing';
 export * from './TriArcMerge';
 export * from './ChaseDots';
-export * from './CascadeArcs';
+export * from './LiquidDonut';
 export * from './RatchetArc';
 export * from './ClockHands';
 export * from './HopRing';
@@ -34,7 +34,7 @@ export const ringsProgress: LoaderMeta[] = [
   activityRingMeta,
   hopRingMeta,
   conicCometMeta,
-  cascadeArcsMeta,
+  liquidDonutMeta,
   chaseDotsMeta,
   ratchetArcMeta,
   squircleTraceMeta,

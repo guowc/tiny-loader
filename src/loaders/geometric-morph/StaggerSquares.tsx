@@ -1,58 +1,61 @@
-import { SvgLoader, useUid, fract, type LoaderMeta, type LoaderProps } from '../../lib';
-import { easeOutBack, win, nodes, attrs } from './_utils';
+import { createCanvasLoader, fract, mix, type LoaderMeta } from '../../lib';
+import { easeOutBack, win } from './_utils';
+import { contactShadow, glossy, glow } from './_material';
 
 const BEAT = 1.0;
-const SIZES = [66, 44, 22];
+const SIZES = [66, 46, 26];
+const RAD = [16, 11.5, 7];
 const DELAY = [0, 0.1, 0.2];
 
-/** Three nested squares whip a quarter turn in a staggered cascade, each overshooting into place. */
-export function StaggerSquares(props: LoaderProps) {
-  const glow = useUid('stsq-glow');
-  return (
-    <SvgLoader
-      {...props}
-      onFrame={(t, _dt, svg) => {
-        const b = t / BEAT;
-        const k = Math.floor(b);
-        const p = fract(b);
-        const sq = nodes(svg, 's');
-        const gl = nodes(svg, 'g');
-        SIZES.forEach((_, i) => {
-          const e = easeOutBack(win(p, DELAY[i], 0.55), 2.1);
-          const rot = (k + e) * 90 * (i === 1 ? -1 : 1);
-          const pulse = 1 + 0.05 * Math.sin(Math.PI * win(p, DELAY[i], 0.55));
-          const tr = `rotate(${rot.toFixed(3)} 50 50) translate(50 50) scale(${pulse.toFixed(4)}) translate(-50 -50)`;
-          attrs(sq[i], { transform: tr });
-          if (gl[i]) attrs(gl[i], { transform: tr });
-        });
-      }}
-    >
-      {({ color, accent }) => (
-        <>
-          <defs>
-            <filter id={glow} x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="3" />
-            </filter>
-          </defs>
-          <g filter={`url(#${glow})`}>
-            <rect data-g="" x={50 - SIZES[2] / 2} y={50 - SIZES[2] / 2} width={SIZES[2]} height={SIZES[2]} rx="4" fill={accent} opacity="0.85" />
-          </g>
-          <rect data-s="" x={50 - SIZES[0] / 2} y={50 - SIZES[0] / 2} width={SIZES[0]} height={SIZES[0]} rx="9" fill="none" stroke={color} strokeWidth="3.2" />
-          <rect data-s="" x={50 - SIZES[1] / 2} y={50 - SIZES[1] / 2} width={SIZES[1]} height={SIZES[1]} rx="6.5" fill="none" stroke={color} strokeOpacity="0.55" strokeWidth="3" />
-          <rect data-s="" x={50 - SIZES[2] / 2} y={50 - SIZES[2] / 2} width={SIZES[2]} height={SIZES[2]} rx="4" fill={accent} />
-        </>
-      )}
-    </SvgLoader>
-  );
-}
+/** Three stacked glossy tiles whip quarter turns in a staggered cascade, each overshooting into place. */
+export const StaggerSquares = createCanvasLoader(
+  {
+    draw: ({ ctx, t, w, color, accent }) => {
+      const sc = w / 100, cx = 50 * sc, cy = 48 * sc;
+      const b = t / BEAT;
+      const k = Math.floor(b);
+      const p = fract(b);
+      contactShadow(ctx, cx, 90 * sc, 30 * sc, 4 * sc, 0.3);
+      glow(ctx, cx, cy, 30 * sc, accent, 0.25 + 0.2 * Math.sin(Math.PI * win(p, 0.2, 0.55)));
+      SIZES.forEach((S, i) => {
+        const e = easeOutBack(win(p, DELAY[i], 0.55), 2.1);
+        const rot = ((k + e) * Math.PI) / 2 * (i === 1 ? -1 : 1);
+        const pulse = 1 + 0.05 * Math.sin(Math.PI * win(p, DELAY[i], 0.55));
+        const s = S * sc * pulse;
+        const tile = (ox = 0, oy = 0) => () => {
+          ctx.beginPath();
+          ctx.save();
+          ctx.translate(cx + ox, cy + oy);
+          ctx.rotate(rot);
+          ctx.roundRect(-s / 2, -s / 2, s, s, RAD[i] * sc * pulse);
+          ctx.restore();
+        };
+        if (i > 0) {
+          ctx.save();
+          ctx.filter = `blur(${(2.4 * sc).toFixed(2)}px)`;
+          tile(1 * sc, 2.4 * sc)();
+          ctx.fillStyle = 'rgba(0,0,0,0.4)';
+          ctx.fill();
+          ctx.restore();
+        }
+        const H = s * 0.72;
+        const c = i === 2 ? accent : mix(color, accent, i === 0 ? 0.5 : 0.7);
+        ctx.globalAlpha = i === 0 ? 0.3 : i === 1 ? 0.62 : 1;
+        glossy(ctx, tile(), cx - H, cy - H, 2 * H, 2 * H, c, { spec: i === 2 ? 0.6 : 0.4, rim: 0.6, depth: 0.5, lift: 0.3, rimW: 0.9 * sc });
+        ctx.globalAlpha = 1;
+      });
+    },
+  },
+  'StaggerSquares',
+);
 
 export const staggerSquaresMeta: LoaderMeta = {
   id: 'geo-stagger-squares',
   name: 'Stagger Squares',
   category: 'geometric-morph',
-  renderer: 'svg',
+  renderer: 'canvas',
   dimension: '2d',
-  description: 'Three nested squares whip quarter turns in a staggered cascade, each overshooting into place.',
+  description: 'Three stacked glossy tiles whip quarter turns in a staggered cascade, each overshooting into place.',
   tags: ['squares', 'nested', 'stagger', 'rotate'],
   component: StaggerSquares,
 };

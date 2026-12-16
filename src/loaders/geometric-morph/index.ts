@@ -1,43 +1,43 @@
 import type { LoaderMeta } from '../../lib';
 import { shapeShifterMeta } from './ShapeShifter';
-import { paperFoldMeta } from './PaperFold';
+import { squishFlipMeta } from './SquishFlip';
 import { staggerSquaresMeta } from './StaggerSquares';
-import { hexPetalsMeta } from './HexPetals';
+import { pillMorphMeta } from './PillMorph';
 import { irisMeta } from './Iris';
-import { cubeUnfoldMeta } from './CubeUnfold';
+import { pieSweepMeta } from './PieSweep';
 import { octagramMeta } from './Octagram';
 import { rollingSquareMeta } from './RollingSquare';
 import { bendRingMeta } from './BendRing';
 import { splitCircleMeta } from './SplitCircle';
 import { discFlipMeta } from './DiscFlip';
-import { focusFrameMeta } from './FocusFrame';
+import { glassRollMeta } from './GlassRoll';
 import { twinDropsMeta } from './TwinDrops';
 export * from './ShapeShifter';
-export * from './PaperFold';
+export * from './SquishFlip';
 export * from './StaggerSquares';
-export * from './HexPetals';
+export * from './PillMorph';
 export * from './Iris';
-export * from './CubeUnfold';
+export * from './PieSweep';
 export * from './Octagram';
 export * from './RollingSquare';
 export * from './BendRing';
 export * from './SplitCircle';
 export * from './DiscFlip';
-export * from './FocusFrame';
+export * from './GlassRoll';
 export * from './TwinDrops';
 
 export const geometricMorph: LoaderMeta[] = [
   shapeShifterMeta,
   splitCircleMeta,
-  cubeUnfoldMeta,
+  pieSweepMeta,
   octagramMeta,
-  paperFoldMeta,
+  squishFlipMeta,
   irisMeta,
-  hexPetalsMeta,
+  pillMorphMeta,
   rollingSquareMeta,
   bendRingMeta,
   staggerSquaresMeta,
   discFlipMeta,
-  focusFrameMeta,
+  glassRollMeta,
   twinDropsMeta,
 ];

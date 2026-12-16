@@ -1,5 +1,5 @@
 import { createCanvasLoader, alpha, mix, TAU, type LoaderMeta } from '../../lib';
-import { disc, glow, keplerE } from './_utils';
+import { glow, keplerE, sphere } from './_utils';
 
 const P = 2.6;
 const E = 0.22;
@@ -22,28 +22,15 @@ export const TidalMoon = createCanvasLoader<undefined>(
       const m = moon(t);
       const dist = m.d / (a * (1 + E));
       const tide = 0.05 + 0.13 * Math.pow((1 - E) / (1 + E) / dist, 2.2);
-      const R = w * 0.15;
+      const R = w * 0.17;
       // bulge lags the moon slightly (ocean inertia)
       const m2 = moon(t - 0.12);
       const phi = Math.atan2(m2.y - cy, m2.x - cx);
 
-      // orbit guide
-      ctx.strokeStyle = alpha(color, 0.09);
-      ctx.lineWidth = w * 0.012;
-      ctx.beginPath();
-      for (let i = 0; i <= 64; i++) {
-        const Ea = (i / 64) * TAU;
-        const x = a * (Math.cos(Ea) - E), z = b * Math.sin(Ea);
-        const X = x * Math.cos(2.4) - z * Math.sin(2.4), Z = x * Math.sin(2.4) + z * Math.cos(2.4);
-        if (i) ctx.lineTo(cx + X, cy + Z * INC);
-        else ctx.moveTo(cx + X, cy + Z * INC);
-      }
-      ctx.stroke();
-
       const drawMoon = () => {
         const s = 1 + 0.12 * (m.z / a);
-        glow(ctx, m.x, m.y, w * 0.1 * s, accent, 0.45);
-        disc(ctx, m.x, m.y, w * 0.045 * s, mix(color, '#ffffff', 0.55, m.z < 0 ? 0.75 : 1));
+        glow(ctx, m.x, m.y, w * 0.11 * s, accent, 0.4);
+        sphere(ctx, m.x, m.y, w * 0.05 * s, mix(color, accent, 0.15), { a: m.z < 0 ? 0.8 : 1 });
       };
       if (m.z < 0) drawMoon();
 
@@ -64,6 +51,29 @@ export const TidalMoon = createCanvasLoader<undefined>(
       g.addColorStop(1, mix(accent, '#000000', 0.35));
       ctx.fillStyle = g;
       ctx.fill();
+      // liquid gloss: rim light on the lit edge, specular pool, bounce light below
+      ctx.save();
+      ctx.clip();
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = alpha('#ffffff', 0.4);
+      ctx.lineWidth = w * 0.014;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 0.9, Math.PI * 1.05, Math.PI * 1.55);
+      ctx.stroke();
+      ctx.strokeStyle = alpha(mix(accent, '#ffffff', 0.5), 0.3);
+      ctx.lineWidth = w * 0.02;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 0.92, Math.PI * 0.15, Math.PI * 0.65);
+      ctx.stroke();
+      const sx = cx - R * 0.38 + Math.cos(phi) * R * 0.08, sy = cy - R * 0.42 + Math.sin(phi) * R * 0.08;
+      const sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, R * 0.36);
+      sg.addColorStop(0, alpha('#ffffff', 0.7));
+      sg.addColorStop(1, alpha('#ffffff', 0));
+      ctx.fillStyle = sg;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, R * 0.36, R * 0.22, -0.7, 0, TAU);
+      ctx.fill();
+      ctx.restore();
 
       if (m.z >= 0) drawMoon();
     },

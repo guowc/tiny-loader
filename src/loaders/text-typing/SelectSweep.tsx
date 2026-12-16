@@ -1,5 +1,6 @@
-import { createCanvasLoader, alpha, mix, clamp, lerp, easeInOutCubic, TAU, type LoaderMeta } from '../../lib';
-import { glow, pillPath } from './_utils';
+import { createCanvasLoader, alpha, mix, clamp, lerp, easeInOutCubic, type LoaderMeta } from '../../lib';
+import { glow } from './_utils';
+import { groove, slab, sphere } from './_material';
 
 const ROW = 1.35; // seconds per line
 const ROWS = [
@@ -28,18 +29,13 @@ export const SelectSweep = createCanvasLoader(
         const selW = sx1 - sx0;
         if (active && selW > 0.3 * u) {
           glow(ctx, (sx0 + sx1) / 2, y, Math.max(selW * 0.6, 10 * u), accent, 0.22);
-          ctx.fillStyle = alpha(accent, 0.34);
-          ctx.beginPath();
-          ctx.roundRect(sx0, y - (SH * u) / 2, selW, SH * u, Math.min(4 * u, selW / 2));
-          ctx.fill();
+          slab(ctx, sx0, y - (SH * u) / 2, selW, SH * u, Math.min(4 * u, selW / 2), accent, { a: 0.42, spec: 0.18, light: 0.3, dark: 0.25, rim: 0.6 });
         }
         // words: brighter where selected
         let x = x0;
         for (const ww of row.words) {
           const W = ww * u;
-          ctx.fillStyle = alpha(color, 0.42);
-          pillPath(ctx, x, y - (WH * u) / 2, W, WH * u);
-          ctx.fill();
+          groove(ctx, x, y - (WH * u) / 2, W, WH * u, (WH * u) / 2, color, 0.3);
           if (active && selW > 0) {
             const a = Math.max(x, sx0), b = Math.min(x + W, sx1);
             if (b > a) {
@@ -47,9 +43,7 @@ export const SelectSweep = createCanvasLoader(
               ctx.beginPath();
               ctx.rect(a, y - WH * u, b - a, WH * 2 * u);
               ctx.clip();
-              ctx.fillStyle = mix(color, '#ffffff', 0.4, 0.98);
-              pillPath(ctx, x, y - (WH * u) / 2, W, WH * u);
-              ctx.fill();
+              slab(ctx, x, y - (WH * u) / 2, W, WH * u, (WH * u) / 2, mix(color, '#ffffff', 0.4), { spec: 0.35, light: 0.3, dark: 0.22 });
               ctx.restore();
             }
           }
@@ -61,10 +55,12 @@ export const SelectSweep = createCanvasLoader(
           for (const [hx, top] of [[sx0, true], [sx1, false]] as const) {
             const hy = top ? y - (SH * u) / 2 : y + (SH * u) / 2;
             ctx.fillStyle = alpha(accent, vis);
-            ctx.fillRect(hx - 0.9 * u, y - (SH * u) / 2, 1.8 * u, SH * u);
             ctx.beginPath();
-            ctx.arc(hx, hy + (top ? -1.6 : 1.6) * u, 2.6 * u, 0, TAU);
+            ctx.roundRect(hx - 1 * u, y - (SH * u) / 2, 2 * u, SH * u, u);
             ctx.fill();
+            const ky = hy + (top ? -1.8 : 1.8) * u;
+            glow(ctx, hx, ky, 7 * u, accent, 0.4 * vis);
+            sphere(ctx, hx, ky, 3 * u, accent, { a: vis, spec: 0.7 });
           }
         }
       });

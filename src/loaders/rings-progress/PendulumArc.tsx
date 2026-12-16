@@ -1,47 +1,45 @@
-import { SvgLoader, useUid, TAU, type LoaderMeta, type LoaderProps } from '../../lib';
-import { arc, q } from './_utils';
+import { createCanvasLoader, mix, TAU, type LoaderMeta } from '../../lib';
+import { groove, ringArc, shade, tint, turn } from './_material';
 
-const R = 37, SW = 9, P = 1.7, AMP = 0.36;
+const P = 1.7, AMP = 0.36;
 
-/** An arc swings back and forth along the ring like a pendulum, stretching at the bottom and gathering at each end. */
-export function PendulumArc(props: LoaderProps) {
-  const glow = useUid('pend-glow');
-  return (
-    <SvgLoader
-      {...props}
-      onFrame={(t, _dt, svg) => {
-        const ph = (TAU * t) / P;
-        const c = 0.5 + AMP * Math.sin(ph); // centre, 0.5 = bottom
-        const v = Math.abs(Math.cos(ph)); // speed
-        const len = 0.05 + 0.2 * v * v;
-        // the leading end runs slightly ahead, so the arc trails behind its motion
-        const lead = 0.025 * Math.cos(ph);
-        for (const el of q(svg, 'a')) arc(el, c - len / 2 + lead, len);
-      }}
-    >
-      {({ color, accent }) => (
-        <>
-          <defs>
-            <filter id={glow} x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="2.8" />
-            </filter>
-          </defs>
-          <circle cx="50" cy="50" r={R} fill="none" stroke={color} strokeOpacity={0.1} strokeWidth={SW} />
-          <circle data-a="" cx="50" cy="50" r={R} pathLength={100} transform="rotate(-90 50 50)" fill="none" stroke={accent} strokeOpacity={0.8} strokeWidth={SW + 2} strokeLinecap="round" filter={`url(#${glow})`} />
-          <circle data-a="" cx="50" cy="50" r={R} pathLength={100} transform="rotate(-90 50 50)" fill="none" stroke={accent} strokeWidth={SW} strokeLinecap="round" />
-        </>
-      )}
-    </SvgLoader>
-  );
-}
+/** A glossy arc swings along the ring like a pendulum, brightest at its leading end, stretching at the bottom. */
+export const PendulumArc = createCanvasLoader(
+  {
+    draw: ({ ctx, t, w, color, accent }) => {
+      const cx = w / 2, cy = w / 2, R = w * 0.35, lw = w * 0.11;
+      const ph = (TAU * t) / P;
+      const c = 0.5 + AMP * Math.sin(ph); // centre, 0.5 = bottom
+      const vel = Math.cos(ph);
+      const v = Math.abs(vel);
+      const len = 0.05 + 0.2 * v * v;
+      const lead = 0.025 * vel;
+      groove(ctx, cx, cy, R, lw, color, 0.11);
+      const a0 = c - len / 2 + lead;
+      // the leading end is brightest; the gradient crossfades through symmetric as the swing reverses
+      ringArc(ctx, cx, cy, R, lw, turn(a0), turn(a0 + len), {
+        tail: shade(accent, 0.25),
+        head: tint(accent, 0.5),
+        stops: [
+          [0, mix(shade(accent, 0.25), tint(accent, 0.5), (1 - vel) / 2)],
+          [1, mix(shade(accent, 0.25), tint(accent, 0.5), (1 + vel) / 2)],
+        ],
+        glowA: 0.35 + 0.35 * v,
+        glowC: accent,
+        spec: 0.5,
+      });
+    },
+  },
+  'PendulumArc',
+);
 
 export const pendulumArcMeta: LoaderMeta = {
   id: 'pendulum-arc',
   name: 'Pendulum Arc',
   category: 'rings-progress',
-  renderer: 'svg',
+  renderer: 'canvas',
   dimension: '2d',
-  description: 'An arc swings along the ring like a pendulum, stretching at the bottom and gathering at each end.',
+  description: 'A glossy arc swings along the ring like a pendulum, stretching at the bottom and gathering at each end.',
   tags: ['spinner', 'pendulum', 'gravity', 'arc'],
   component: PendulumArc,
 };

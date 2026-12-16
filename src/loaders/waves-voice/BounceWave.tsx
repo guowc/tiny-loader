@@ -1,4 +1,5 @@
 import { createCanvasLoader, alpha, mix, clamp, fract, TAU, type LoaderMeta } from '../../lib';
+import { shadow, sphere } from './_utils';
 
 const P = 1.5; // one bounce
 const C = 0.16; // contact share of the cycle
@@ -12,7 +13,7 @@ export const BounceWave = createCanvasLoader<{ ys: Float32Array }>(
       const p = fract(t / P);
       const x0 = w * 0.1, W = w * 0.8, base = h * 0.66;
       const D = h * 0.11; // dip depth
-      const r = w * 0.055;
+      const r = w * 0.07;
       const press = p < C ? Math.sin((Math.PI * p) / C) : 0;
       const tau = p * P; // time since impact
       for (let i = 0; i <= N; i++) {
@@ -37,7 +38,7 @@ export const BounceWave = createCanvasLoader<{ ys: Float32Array }>(
       ctx.strokeStyle = alpha(accent, 0.25);
       ctx.lineWidth = w * 0.07;
       ctx.stroke();
-      ctx.lineWidth = Math.max(1.2, w * 0.026);
+      ctx.lineWidth = Math.max(1.4, w * 0.032);
       for (let i = 0; i < N; i += 2) {
         const m = clamp((Math.abs(s.ys[i]) + Math.abs(s.ys[i + 2] ?? 0)) / D);
         ctx.strokeStyle = mix(color, accent, clamp(m * 1.4));
@@ -47,6 +48,12 @@ export const BounceWave = createCanvasLoader<{ ys: Float32Array }>(
         ctx.lineTo(X(Math.min(N, i + 2)), base - s.ys[Math.min(N, i + 2)]);
         ctx.stroke();
       }
+      // rim light along the top of the string
+      ctx.beginPath();
+      for (let i = 0; i <= N; i++) (i ? ctx.lineTo : ctx.moveTo).call(ctx, X(i), base - s.ys[i] - w * 0.008);
+      ctx.strokeStyle = alpha('#ffffff', 0.32);
+      ctx.lineWidth = Math.max(0.5, w * 0.009);
+      ctx.stroke();
       // ball: ballistic flight, squash on contact
       const cx = w / 2;
       const lineY = base - s.ys[N / 2];
@@ -62,17 +69,20 @@ export const BounceWave = createCanvasLoader<{ ys: Float32Array }>(
         sx = 1 - 0.1 * v * v;
         sy = 1 + 0.12 * v * v;
       }
+      const air = clamp((lineY - r - by) / (h * 0.42));
+      shadow(ctx, cx, lineY + r * 0.15, r * (1.5 - 0.6 * air), r * (0.4 - 0.15 * air), 0.5 - 0.3 * air);
       const g = ctx.createRadialGradient(cx, by, 0, cx, by, r * 2.6);
-      g.addColorStop(0, alpha(accent, 0.55));
+      g.addColorStop(0, alpha(accent, 0.45 + 0.3 * press));
       g.addColorStop(1, alpha(accent, 0));
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.arc(cx, by, r * 2.6, 0, TAU);
       ctx.fill();
-      ctx.fillStyle = mix(color, '#ffffff', 0.3);
-      ctx.beginPath();
-      ctx.ellipse(cx, by + r * (1 - sy), r * sx, r * sy, 0, 0, TAU);
-      ctx.fill();
+      ctx.save();
+      ctx.translate(cx, by + r * (1 - sy));
+      ctx.scale(sx, sy);
+      sphere(ctx, 0, 0, r, mix(color, accent, 0.3 + 0.5 * press));
+      ctx.restore();
     },
   },
   'BounceWave',

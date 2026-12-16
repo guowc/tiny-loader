@@ -1,5 +1,5 @@
 import { createCanvasLoader, clamp, easeInOutCubic, fract, mix, type LoaderMeta, type Vec3 } from '../../lib';
-import { box, drawFaces, glow, proj, spring, type Face } from './_solid';
+import { box, drawFaces, glow, proj, reflect, shadow, spring, type Face } from './_solid';
 import { rotXYZ } from './_utils';
 
 const PERIOD = 3;
@@ -9,7 +9,7 @@ export const LayerStack = createCanvasLoader(
   {
     draw: ({ ctx, t, w, color, accent }) => {
       const k = Math.floor(t / PERIOD), f = fract(t / PERIOD);
-      const cx = w / 2, cy = w * 0.5, R = w * 0.25;
+      const cx = w / 2, cy = w * 0.47, R = w * 0.24;
       // spread: spring open, hold, ease closed
       const spread = f < 0.55 ? spring(clamp(f / 0.35), 5, 2.4) : 1 - easeInOutCubic(clamp((f - 0.6) / 0.32));
       const faces: Face[] = [];
@@ -30,9 +30,13 @@ export const LayerStack = createCanvasLoader(
         faces.push(...b.map((q) => ({ ...q, bias: (i - 1) * 0.6 })));
         if (top) topC = proj(tf([0, 0, 0]), cx, cy, R, 4);
       }
-      glow(ctx, cx, w * 0.84, R * 1.3, accent, 0.25, 1, 0.2);
+      const floor = w * 0.88;
+      shadow(ctx, cx, floor, R * (1.5 - 0.2 * spread), R * 0.2, 0.5 - 0.12 * spread);
+      glow(ctx, cx, floor, R * 1.3, accent, 0.22, 1, 0.18);
       glow(ctx, topC[0], topC[1], R * 1.1, accent, 0.2 + 0.25 * spread);
-      drawFaces(ctx, faces, cx, cy, R, 4, { edge: color, lw: Math.max(0.6, w * 0.008) });
+      const paint = (c: CanvasRenderingContext2D) => drawFaces(c, faces, cx, cy, R, 4, { edge: color, lw: Math.max(0.6, w * 0.008), spec: 0.6 });
+      reflect(ctx, w, floor, 0.14, paint, 0.1);
+      paint(ctx);
     },
   },
   'LayerStack',
